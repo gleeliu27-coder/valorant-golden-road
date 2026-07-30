@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>瓦洛兰特·黄金之路挑战</title>
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg-card: #141414;
+  --bg-card-hover: #1e1e1e;
+  --red: #ff4655;
+  --red-dark: #bd2a36;
+  --gold: #c9a84c;
+  --gold-light: #e2c97e;
+  --text: #e8e6e3;
+  --text-dim: #8b8a8a;
+  --border: #2a2a2a;
+  --green: #4caf50;
+  --blue: #3b82f6;
+  --radius: 8px;
+  --font: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; min-height:100vh; overflow-x:hidden; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 16px;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255,70,85,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 100%, rgba(201,168,76,0.05) 0%, transparent 60%);
+}
+#app { width:100%; max-width:480px; min-height:100vh; position:relative; }
+
+/* Screen */
+.screen { display:none; }
+.screen.active { display:block; animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }
+@keyframes slideUp { from{opacity:0;transform:translateY(30px);} to{opacity:1;transform:translateY(0);} }
+@keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.05);} }
+@keyframes glowPulse { 0%,100%{box-shadow:0 0 20px rgba(255,70,85,0.3);} 50%{box-shadow:0 0 40px rgba(255,70,85,0.6);} }
+@keyframes celebrateIn { 0%{opacity:0;transform:scale(0.5) rotate(-10deg);} 60%{transform:scale(1.1) rotate(3deg);} 100%{opacity:1;transform:scale(1) rotate(0);} }
+@keyframes slotRoll { 0%{filter:blur(8px);opacity:0.3;transform:translateY(-20px);} 100%{filter:blur(0);opacity:1;transform:translateY(0);} }
+@keyframes slotPulse { 0%,100%{border-color:var(--gold);} 50%{border-color:var(--red);} }
+@keyframes slotFill { 0%{transform:scale(1.15);} 100%{transform:scale(1);} }
+
+/* Title Screen */
+#screen-title { text-align:center; padding-top:60px; }
+.title-logo {
+  font-size:42px; font-weight:900; letter-spacing:2px; margin-bottom:8px;
+  background: linear-gradient(135deg, var(--red) 0%, var(--gold) 50%, var(--red) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; line-height:1.3;
+}
+.title-sub { font-size:15px; color:var(--text-dim); margin-bottom:40px; letter-spacing:1px; }
+.title-icon { font-size:72px; margin-bottom:16px; animation: pulse 2s ease-in-out infinite; }
+.rules-box {
+  background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:20px; text-align:left; margin-bottom:32px; font-size:13px; line-height:1.8; color:var(--text-dim);
+}
+.rules-box span { color:var(--gold); font-weight:600; }
+.rules-box strong { color:var(--text); }
+
+.btn {
+  display:inline-block; padding:14px 40px; font-size:16px; font-weight:700; border:none;
+  border-radius:var(--radius); cursor:pointer; transition:all 0.2s; font-family:var(--font); letter-spacing:1px;
+}
+.btn:active { transform:scale(0.96); }
+.btn-primary { background:var(--red); color:#fff; width:100%; font-size:18px; padding:16px; box-shadow:0 4px 20px rgba(255,70,85,0.3); }
+.btn-primary:hover { background:#ff5a67; }
+.btn-primary:disabled { opacity:0.4; cursor:not-allowed; box-shadow:none; }
+.btn-secondary { background:var(--bg-card); color:var(--text); border:1px solid var(--border); padding:10px 20px; font-size:14px; }
+.btn-skip {
+  background:transparent; border:1px dashed var(--border); color:var(--text-dim);
+  padding:8px 16px; font-size:12px; border-radius:6px; cursor:pointer; transition:all 0.2s; font-family:var(--font);
+}
+.btn-skip:hover { border-color:var(--gold); color:var(--gold); }
+.btn-skip:disabled { opacity:0.35; pointer-events:none; }
+.btn-skip.used { opacity:0.25; text-decoration:line-through; pointer-events:none; }
+
+/* === DRAFT SCREEN === */
+.draft-header { text-align:center; margin-bottom:12px; }
+.draft-round-label { font-size:13px; color:var(--text-dim); letter-spacing:1px; margin-bottom:2px; }
+.draft-hint { font-size:13px; color:var(--gold); margin-bottom:4px; }
+
+/* Slot Board */
+.slot-board {
+  display:grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap:6px;
+  margin-bottom:16px;
+}
+.slot-cell {
+  background:var(--bg-card);
+  border:2px dashed var(--border);
+  border-radius:var(--radius);
+  padding:10px 4px;
+  text-align:center;
+  cursor:pointer;
+  transition:all 0.2s;
+  min-height:72px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+}
+.slot-cell:hover { border-color:var(--text-dim); background:var(--bg-card-hover); }
+.slot-cell.active { border-color:var(--gold); animation:slotPulse 1.5s ease-in-out infinite; }
+.slot-cell.filled { border-style:solid; border-color:var(--border); cursor:default; }
+.slot-cell.filled:hover { border-color:var(--border); background:var(--bg-card); }
+.slot-cell .slot-num { font-size:10px; color:var(--text-dim); position:absolute; top:3px; left:6px; }
+.slot-cell .slot-role-icon { font-size:18px; margin-bottom:2px; }
+.slot-cell .slot-role-label { font-size:10px; color:var(--text-dim); }
+.slot-cell .slot-player-name { font-size:11px; font-weight:700; color:var(--text); margin-top:2px; word-break:break-all; }
+.slot-cell .slot-player-team { font-size:9px; color:var(--gold); margin-top:1px; }
+.slot-cell.filled { animation:slotFill 0.3s ease; }
+
+.slot-board-label {
+  text-align:center; font-size:12px; color:var(--text-dim); margin-bottom:8px;
+  letter-spacing:1px;
+}
+
+/* Team reveal card */
+.team-reveal {
+  background:var(--bg-card); border:1px solid var(--border);
+  border-radius:var(--radius); padding:14px; text-align:center; margin-bottom:12px;
+  animation:slotRoll 0.5s ease; position:relative; overflow:hidden;
+}
+.team-reveal::before {
+  content:''; position:absolute; top:0;left:0;right:0; height:2px;
+  background:linear-gradient(90deg, transparent, var(--red), transparent);
+}
+.team-reveal .tr-year { font-size:13px; color:var(--gold); letter-spacing:2px; margin-bottom:2px; }
+.team-reveal .tr-name { font-size:20px; font-weight:800; color:var(--text); }
+.team-reveal .tr-achieve {
+  font-size:11px; color:var(--gold-light); margin-top:4px; padding:3px 10px;
+  background:rgba(201,168,76,0.08); border-radius:20px; display:inline-block;
+}
+
+/* Skip row */
+.skip-row { display:flex; gap:10px; margin-bottom:12px; justify-content:center; }
+
+/* Player selection - all players from team */
+.player-select-label { font-size:13px; color:var(--text-dim); margin-bottom:8px; text-align:center; }
+.player-list { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+.player-option {
+  background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:12px 14px; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:10px;
+}
+.player-option:hover { background:var(--bg-card-hover); border-color:var(--red); transform:translateX(4px); }
+.player-option.chosen { border-color:var(--gold); background:rgba(201,168,76,0.06); opacity:0.6; pointer-events:none; }
+.player-option .po-avatar {
+  width:36px; height:36px; border-radius:50%;
+  background:linear-gradient(135deg, var(--red), var(--red-dark));
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:14px; color:#fff; flex-shrink:0;
+}
+.player-option .po-info { flex:1; min-width:0; }
+.player-option .po-name { font-weight:700; font-size:14px; color:var(--text); }
+.player-option .po-roles { font-size:11px; color:var(--red); margin-top:1px; }
+.player-option .po-achieve { font-size:11px; color:var(--text-dim); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.player-option .po-stars { color:var(--gold); font-size:12px; flex-shrink:0; }
+.player-option .po-chosen-badge { font-size:10px; color:var(--gold); flex-shrink:0; }
+
+/* === TEAM SUMMARY === */
+#screen-summary { text-align:center; }
+.summary-title { font-size:22px; font-weight:800; margin-bottom:24px; color:var(--gold); }
+.team-full-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:24px; }
+.team-full-slot {
+  background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:12px 6px; text-align:center;
+}
+.team-full-slot .tfs-role { font-size:10px; color:var(--red); margin-bottom:2px; font-weight:600; }
+.team-full-slot .tfs-icon { font-size:20px; margin-bottom:4px; }
+.team-full-slot .tfs-name { font-size:14px; font-weight:700; color:var(--text); word-break:break-all; }
+.team-full-slot .tfs-team { font-size:10px; color:var(--text-dim); margin-top:2px; }
+.team-full-slot .tfs-stars { font-size:11px; color:var(--gold); margin-top:2px; }
+.tfs-synergy { font-size:10px; margin-top:3px; font-weight:600; }
+.tfs-synergy.syn-on { color:#4caf50; }
+.tfs-synergy.syn-off { color:var(--text-dim); opacity:0.5; }
+.team-full-slot { cursor:pointer; transition:all 0.2s; position:relative; }
+.team-full-slot:hover { border-color:var(--gold); }
+.team-full-slot.swap-selected { border-color:var(--gold) !important; }
+.team-score-preview { font-size:18px; color:var(--gold); font-weight:700; margin-bottom:20px; }
+
+/* === SIMULATION === */
+.sim-container { text-align:center; }
+.sim-progress { font-size:13px; color:var(--text-dim); margin-bottom:20px; }
+.sim-tournament {
+  background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:24px; margin-bottom:12px; animation:slideUp 0.5s ease; text-align:center;
+}
+.sim-tournament.revealing { animation:celebrateIn 0.6s ease; }
+.sim-tournament.win { border-color:var(--gold); box-shadow:0 0 24px rgba(201,168,76,0.2); }
+.sim-tournament.lose { opacity:0.6; }
+.sim-tournament .sim-icon { font-size:36px; margin-bottom:8px; }
+.sim-tournament .sim-name { font-size:16px; font-weight:700; color:var(--text); margin-bottom:4px; }
+.sim-tournament .sim-result { font-size:20px; font-weight:800; margin-top:8px; }
+.sim-tournament .sim-result.champion { color:var(--gold); }
+.sim-tournament .sim-result.runnerup { color:#aaa; }
+.sim-tournament .sim-result.top4 { color:var(--blue); }
+.sim-tournament .sim-result.other { color:var(--text-dim); }
+/* Player stats table inside tournament result */
+.stats-mini {
+  margin-top:10px; font-size:10px; color:var(--text-dim);
+  border-top:1px solid var(--border); padding-top:8px;
+}
+.stats-mini table { width:100%; border-collapse:collapse; }
+.stats-mini th { color:var(--text-dim); font-weight:400; padding:2px 6px; text-align:center; }
+.stats-mini td { padding:2px 6px; text-align:center; color:var(--text); }
+.stats-mini .mvp { color:var(--gold); font-weight:700; }
+.stats-mini .hot { color:#ff9800; }
+.stats-mini .cold { color:#4fc3f7; }
+.sim-loading { font-size:14px; color:var(--text-dim); padding:40px; }
+
+/* Trade screen */
+#screen-trade { text-align:center; }
+.trade-title { font-size:18px; font-weight:800; color:var(--gold); margin-bottom:4px; }
+.trade-sub { font-size:13px; color:var(--text-dim); margin-bottom:16px; }
+.trade-current { margin-bottom:20px; }
+.trade-current-label { font-size:12px; color:var(--text-dim); margin-bottom:8px; }
+.trade-current-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:6px; }
+.trade-player-mini {
+  background:var(--bg-card); border:1px solid var(--border); border-radius:6px;
+  padding:8px 4px; text-align:center; font-size:10px; cursor:pointer; transition:all 0.2s;
+}
+.trade-player-mini:hover { border-color:var(--red); }
+.trade-player-mini.selected { border-color:var(--red); background:rgba(255,70,85,0.1); }
+.trade-player-mini .tpm-name { font-weight:700; font-size:11px; color:var(--text); }
+.trade-player-mini .tpm-stat { color:var(--text-dim); margin-top:1px; }
+
+.trade-options-label { font-size:12px; color:var(--gold); margin:16px 0 8px; }
+.trade-options { display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+.trade-option {
+  background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:12px 14px; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:10px;
+}
+.trade-option:hover { border-color:var(--gold); background:var(--bg-card-hover); }
+.trade-option .to-name { font-weight:700; color:var(--text); }
+.trade-option .to-detail { font-size:11px; color:var(--text-dim); }
+.trade-option .to-rating { font-size:14px; font-weight:700; color:var(--gold); flex-shrink:0; }
+
+/* === RESULT === */
+.result-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:32px 24px; text-align:center; }
+.result-grade { font-size:64px; font-weight:900; margin-bottom:4px; }
+.result-grade.S { color:var(--gold); animation:glowPulse 2s ease-in-out infinite; }
+.result-grade.A-plus { color:#ff6b35; }
+.result-grade.A { color:var(--red); }
+.result-grade.B { color:var(--blue); }
+.result-grade.C { color:var(--text-dim); }
+.result-grade.D,.result-grade.F { color:#666; }
+.result-title { font-size:18px; font-weight:700; margin-bottom:20px; }
+.result-stats { display:flex; justify-content:center; gap:24px; margin-bottom:24px; flex-wrap:wrap; }
+.result-stat { text-align:center; }
+.result-stat .stat-val { font-size:28px; font-weight:800; color:var(--gold); }
+.result-stat .stat-label { font-size:11px; color:var(--text-dim); margin-top:2px; }
+.result-timeline { display:flex; justify-content:center; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+.result-timeline .tl-item { text-align:center; width:48px; }
+.tl-item .tl-icon { font-size:20px; }
+.tl-item .tl-label { font-size:9px; color:var(--text-dim); margin-top:2px; }
+.tl-item .tl-result { font-size:14px; margin-top:2px; }
+.result-actions { display:flex; gap:12px; }
+.result-actions .btn { flex:1; }
+.golden-road-badge {
+  display:inline-block; padding:8px 24px;
+  background:linear-gradient(135deg, var(--gold), #b8941f); color:#000;
+  font-weight:800; font-size:16px; border-radius:24px; margin-bottom:16px;
+  animation:glowPulse 2s ease-in-out infinite;
+}
+
+@media (max-width:400px) {
+  .title-logo { font-size:32px; }
+  .slot-board { gap:3px; }
+  .slot-cell { padding:6px 2px; min-height:60px; }
+  .slot-cell .slot-role-label { font-size:8px; }
+  .slot-cell .slot-player-name { font-size:9px; }
+  .team-full-grid { gap:4px; }
+  .team-full-slot { padding:8px 4px; }
+  .team-full-slot .tfs-name { font-size:11px; }
+  .result-stats { gap:12px; }
+  .result-timeline .tl-item { width:40px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- TITLE -->
+<div id="screen-title" class="screen active">
+  <div class="title-icon">🏆</div>
+  <div class="title-logo">黄金之路挑战</div>
+  <div class="title-sub">VALORANT GOLDEN ROAD CHALLENGE</div>
+  <div class="rules-box">
+    <strong>📋 规则说明</strong><br><br>
+    你将随机获得 <span>5次</span> 抽选机会<br>
+    每次随机一个 <span>年份·赛区·战队</span> 组合<br>
+    从该战队 <span>全部队员</span> 中选择1人填入上方空位<br>
+    你可以自由搭配<span>5个位置</span>，组建最强阵容<br>
+    赢下全部6项赛事 = <span style="color:#c9a84c;">🏆 黄金之路 🏆</span>
+  </div>
+  <button class="btn btn-primary" onclick="startGame()">⚡ 开始挑战</button>
+</div>
+
+<!-- DRAFT -->
+<div id="screen-draft" class="screen">
+  <div class="draft-header">
+    <div class="draft-round-label" id="draft-round-label">第 1/5 轮</div>
+    <div class="draft-hint" id="draft-hint">👆 先点击上方一个空位，再选择选手填入</div>
+  </div>
+
+  <!-- 5-SLOT BOARD -->
+  <div class="slot-board-label">📋 你的战队阵容</div>
+  <div class="slot-board" id="slot-board"></div>
+
+  <!-- TEAM REVEAL -->
+  <div id="draft-team-reveal"></div>
+
+  <!-- RATING TOGGLE -->
+  <div style="text-align:center;margin-bottom:10px;">
+    <button class="btn-skip" id="btn-toggle-ratings" onclick="toggleRatings()" style="border-color:var(--border);font-size:11px;">
+      👁️ 显示评分: 关
+    </button>
+  </div>
+
+  <!-- SKIP BUTTONS -->
+  <div class="skip-row">
+    <button class="btn-skip" id="btn-skip-team" onclick="skipTeam()">🔄 换战队 (<span id="skip-team-count">1</span>)</button>
+    <button class="btn-skip" id="btn-skip-year" onclick="skipYear()">📅 换年份 (<span id="skip-year-count">1</span>)</button>
+  </div>
+
+  <!-- ALL PLAYERS FROM ROLLED TEAM -->
+  <div class="player-select-label">可选选手 — 点击填入上方选中空位</div>
+  <div class="player-list" id="draft-player-list"></div>
+</div>
+
+<!-- TEAM SUMMARY -->
+<div id="screen-summary" class="screen">
+  <div class="summary-title">⚔️ 你的黄金之路战队</div>
+  <div class="team-full-grid" id="summary-grid"></div>
+  <div class="team-score-preview" id="summary-score"></div>
+  <button class="btn btn-primary" onclick="startSimulation()">🏆 开始模拟赛季</button>
+</div>
+
+<!-- SIMULATION -->
+<div id="screen-simulation" class="screen">
+  <div class="sim-container">
+    <div class="summary-title" style="font-size:18px;">🏆 赛季模拟中...</div>
+    <div class="sim-progress" id="sim-progress"></div>
+    <div id="sim-results"></div>
+  </div>
+</div>
+
+<!-- TRADE -->
+<div id="screen-trade" class="screen">
+  <div class="trade-title">🔄 赛季中期交易窗口</div>
+  <div class="trade-sub">Stage 2 结束 — 你有一次机会调整阵容迎战最后两项大赛</div>
+  <div class="trade-current">
+    <div class="trade-current-label">当前阵容 (点击选中要替换的选手)</div>
+    <div class="trade-current-grid" id="trade-current-grid"></div>
+  </div>
+  <div class="trade-options-label">可选替换选手</div>
+  <div class="trade-options" id="trade-options"></div>
+  <div style="display:flex;gap:12px;">
+    <button class="btn btn-secondary" onclick="skipTrade()" style="flex:1;">跳过交易</button>
+    <button class="btn btn-primary" id="btn-confirm-trade" onclick="confirmTrade()" disabled style="flex:1;">确认替换</button>
+  </div>
+  <div style="font-size:10px;color:var(--text-dim);margin-top:8px;">跳过或确认后将继续 Masters 2 和 Champions</div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="screen">
+  <div class="result-card" id="result-card"></div>
+</div>
+
+</div>
+
+<script>
+// ============================================================
+// PLAYER DATABASE (~155 players, 2021-2025)
+// Rating scale: 60-98 (hidden)
+// ============================================================
+const PLAYERS = [
+  // ===== 2021 =====
+  { id:"tenz_21", name:"TenZ", roles:["duelist","flex"], team:"SEN", year:2021, rating:92, achievement:"Masters Reykjavik 2021 冠军" },
+  { id:"shahzam", name:"ShahZaM", roles:["flex","controller"], team:"SEN", year:2021, rating:85, achievement:"Masters Reykjavik 2021 冠军 (IGL)" },
+  { id:"dapr", name:"dapr", roles:["sentinel"], team:"SEN", year:2021, rating:86, achievement:"Masters Reykjavik 2021 冠军" },
+  { id:"sick_21", name:"SicK", roles:["flex","initiator"], team:"SEN", year:2021, rating:84, achievement:"Masters Reykjavik 2021 冠军" },
+  { id:"cned", name:"cNed", roles:["duelist"], team:"ACE", year:2021, rating:93, achievement:"Champions 2021 冠军+MVP" },
+  { id:"zeek", name:"zeek", roles:["duelist","flex"], team:"ACE", year:2021, rating:88, achievement:"Champions 2021 MVP" },
+  { id:"bonecold", name:"BONECOLD", roles:["flex","controller"], team:"ACE", year:2021, rating:83, achievement:"Champions 2021 冠军 (IGL)" },
+  { id:"starxo", name:"starxo", roles:["controller","flex"], team:"ACE", year:2021, rating:81, achievement:"Champions 2021 冠军" },
+  { id:"nats", name:"nAts", roles:["sentinel"], team:"GMB", year:2021, rating:95, achievement:"Masters Berlin 2021 冠军, 年度最佳" },
+  { id:"chronicle_21", name:"Chronicle", roles:["flex","initiator","controller"], team:"GMB", year:2021, rating:91, achievement:"Masters Berlin 2021 冠军" },
+  { id:"redgar", name:"Redgar", roles:["flex","controller"], team:"GMB", year:2021, rating:86, achievement:"Masters Berlin 2021 冠军 (IGL)" },
+  { id:"d3ffo", name:"d3ffo", roles:["duelist"], team:"GMB", year:2021, rating:82, achievement:"Masters Berlin 2021 冠军" },
+  { id:"sheydos", name:"Sheydos", roles:["initiator","flex"], team:"GMB", year:2021, rating:84, achievement:"Masters Berlin 2021 冠军" },
+  { id:"stax_21", name:"stax", roles:["flex","initiator"], team:"VS", year:2021, rating:87, achievement:"102连胜纪录 (IGL)" },
+  { id:"buzz_21", name:"BuZz", roles:["duelist"], team:"VS", year:2021, rating:85, achievement:"韩国制霸, 102连胜" },
+  { id:"rb_21", name:"Rb", roles:["flex","initiator"], team:"VS", year:2021, rating:84, achievement:"102连胜纪录成员" },
+  { id:"mako_21", name:"MaKo", roles:["controller"], team:"VS", year:2021, rating:86, achievement:"韩国制霸, 102连胜" },
+  { id:"scream", name:"ScreaM", roles:["duelist"], team:"TL", year:2021, rating:83, achievement:"Champions 2021 四强" },
+  { id:"soulcas", name:"soulcas", roles:["initiator","flex"], team:"TL", year:2021, rating:81, achievement:"Champions 2021 四强" },
+  { id:"l1nk", name:"L1NK", roles:["controller","flex"], team:"TL", year:2021, rating:80, achievement:"Champions 2021 四强" },
+  { id:"jamppi_21", name:"Jamppi", roles:["sentinel","flex"], team:"TL", year:2021, rating:79, achievement:"Champions 2021 四强" },
+  // Missing players for thin teams
+  { id:"zombs", name:"zombs", roles:["controller"], team:"SEN", year:2021, rating:82, achievement:"Masters Reykjavik 2021 冠军" },
+  { id:"kiles", name:"Kiles", roles:["flex","initiator"], team:"ACE", year:2021, rating:80, achievement:"Champions 2021 冠军" },
+  { id:"zest_21", name:"Zest", roles:["initiator","flex"], team:"VS", year:2021, rating:83, achievement:"102连胜纪录成员" },
+  { id:"nivera", name:"Nivera", roles:["flex","sentinel"], team:"TL", year:2021, rating:80, achievement:"Champions 2021 四强" },
+  { id:"zest_22", name:"Zest", roles:["initiator","flex"], team:"DRX", year:2022, rating:83, achievement:"Champions 2022 季军" },
+  // PRX 2023 had mindfreak (already exists from 2022)
+  // LOUD 2023 had saadhak (already exists from 2022)
+
+  // ===== 2022 =====
+  { id:"yay", name:"yay", roles:["sentinel","duelist"], team:"OPTC", year:2022, rating:97, achievement:"Masters Reykjavik 2022 冠军, 年度最佳" },
+  { id:"fns", name:"FNS", roles:["flex","controller"], team:"OPTC", year:2022, rating:84, achievement:"Masters Reykjavik 2022 冠军 (IGL)" },
+  { id:"crashies", name:"crashies", roles:["initiator"], team:"OPTC", year:2022, rating:89, achievement:"Masters Reykjavik 2022 冠军" },
+  { id:"marved", name:"Marved", roles:["controller"], team:"OPTC", year:2022, rating:90, achievement:"Masters Reykjavik 2022 冠军" },
+  { id:"victor_22", name:"Victor", roles:["duelist"], team:"OPTC", year:2022, rating:82, achievement:"Masters Reykjavik 2022 冠军" },
+  { id:"aspas_22", name:"aspas", roles:["duelist"], team:"LOUD", year:2022, rating:96, achievement:"Champions 2022 冠军+MVP" },
+  { id:"less_22", name:"Less", roles:["sentinel"], team:"LOUD", year:2022, rating:93, achievement:"Champions 2022 冠军" },
+  { id:"saadhak", name:"Saadhak", roles:["flex","initiator"], team:"LOUD", year:2022, rating:88, achievement:"Champions 2022 冠军 (IGL)" },
+  { id:"sacy_22", name:"Sacy", roles:["initiator"], team:"LOUD", year:2022, rating:90, achievement:"Champions 2022 冠军" },
+  { id:"pancada", name:"pANcada", roles:["controller"], team:"LOUD", year:2022, rating:89, achievement:"Champions 2022 冠军+MVP" },
+  { id:"ardiis", name:"ardiis", roles:["duelist"], team:"FPX", year:2022, rating:88, achievement:"Masters Copenhagen 2022 冠军" },
+  { id:"shao", name:"Shao", roles:["flex","initiator"], team:"FPX", year:2022, rating:91, achievement:"Masters Copenhagen 2022 冠军" },
+  { id:"suygetsu", name:"SUYGETSU", roles:["sentinel"], team:"FPX", year:2022, rating:90, achievement:"Masters Copenhagen 2022 冠军" },
+  { id:"ange1", name:"ANGE1", roles:["flex","controller"], team:"FPX", year:2022, rating:84, achievement:"Masters Copenhagen 2022 冠军 (IGL)" },
+  { id:"zyppan", name:"Zyppan", roles:["flex","initiator"], team:"FPX", year:2022, rating:83, achievement:"Masters Copenhagen 2022 冠军" },
+  { id:"f0rsaken_22", name:"f0rsakeN", roles:["flex","controller"], team:"PRX", year:2022, rating:88, achievement:"Masters Copenhagen 2022 亚军" },
+  { id:"jinggg_22", name:"Jinggg", roles:["duelist"], team:"PRX", year:2022, rating:87, achievement:"Masters Copenhagen 2022 亚军" },
+  { id:"d4v41_22", name:"d4v41", roles:["sentinel"], team:"PRX", year:2022, rating:82, achievement:"Masters Copenhagen 2022 亚军" },
+  { id:"mindfreak", name:"mindfreak", roles:["controller"], team:"PRX", year:2022, rating:80, achievement:"Masters Copenhagen 2022 亚军" },
+  { id:"benkai", name:"Benkai", roles:["flex","initiator"], team:"PRX", year:2022, rating:78, achievement:"Masters Copenhagen 2022 亚军 (IGL)" },
+  { id:"laz", name:"Laz", roles:["duelist","flex"], team:"ZETA", year:2022, rating:84, achievement:"Masters Reykjavik 2022 季军" },
+  { id:"crow_22", name:"crow", roles:["controller"], team:"ZETA", year:2022, rating:80, achievement:"Masters Reykjavik 2022 季军" },
+  { id:"dep_22", name:"Dep", roles:["initiator","flex"], team:"ZETA", year:2022, rating:82, achievement:"Masters Reykjavik 2022 季军" },
+  { id:"sugarz3ro", name:"SugarZ3ro", roles:["sentinel","controller"], team:"ZETA", year:2022, rating:81, achievement:"Masters Reykjavik 2022 季军" },
+  { id:"tennn_22", name:"TENNN", roles:["flex","duelist"], team:"ZETA", year:2022, rating:78, achievement:"Masters Reykjavik 2022 季军" },
+
+  // ===== 2023 =====
+  { id:"derke_23", name:"Derke", roles:["duelist"], team:"FNC", year:2023, rating:95, achievement:"LOCK//IN+Tokyo 2023 双冠" },
+  { id:"leo_23", name:"Leo", roles:["initiator"], team:"FNC", year:2023, rating:97, achievement:"LOCK//IN+Tokyo 2023 双冠, 年度#1" },
+  { id:"alfajer_23", name:"Alfajer", roles:["sentinel"], team:"FNC", year:2023, rating:94, achievement:"LOCK//IN+Tokyo 2023 双冠" },
+  { id:"chronicle_23", name:"Chronicle", roles:["flex","initiator","controller","sentinel"], team:"FNC", year:2023, rating:93, achievement:"3冠王" },
+  { id:"boaster", name:"Boaster", roles:["controller","flex"], team:"FNC", year:2023, rating:86, achievement:"LOCK//IN+Tokyo 2023 双冠 (IGL)" },
+  { id:"demon1", name:"Demon1", roles:["duelist"], team:"EG", year:2023, rating:96, achievement:"Champions 2023 冠军+MVP (1.26)" },
+  { id:"ethan_23", name:"Ethan", roles:["initiator","flex"], team:"EG", year:2023, rating:88, achievement:"Champions 2023 冠军" },
+  { id:"jawgemo_23", name:"jawgemo", roles:["flex","duelist"], team:"EG", year:2023, rating:87, achievement:"Champions 2023 冠军" },
+  { id:"boostio", name:"Boostio", roles:["flex","controller"], team:"EG", year:2023, rating:84, achievement:"Champions 2023 冠军 (IGL)" },
+  { id:"c0m", name:"C0M", roles:["initiator"], team:"EG", year:2023, rating:82, achievement:"Champions 2023 冠军" },
+  { id:"something_23", name:"something", roles:["duelist"], team:"PRX", year:2023, rating:92, achievement:"Champions 2023 亚军, Pacific MVP" },
+  { id:"jinggg_23", name:"Jinggg", roles:["duelist"], team:"PRX", year:2023, rating:89, achievement:"Champions 2023 亚军" },
+  { id:"f0rsaken_23", name:"f0rsakeN", roles:["flex","controller"], team:"PRX", year:2023, rating:89, achievement:"Champions 2023 亚军" },
+  { id:"d4v41_23", name:"d4v41", roles:["sentinel"], team:"PRX", year:2023, rating:83, achievement:"Champions 2023 亚军" },
+  { id:"aspas_23", name:"aspas", roles:["duelist"], team:"LOUD", year:2023, rating:94, achievement:"LOCK//IN 2023 亚军" },
+  { id:"less_23", name:"Less", roles:["sentinel"], team:"LOUD", year:2023, rating:91, achievement:"LOCK//IN 2023 亚军" },
+  { id:"tuyz", name:"tuyz", roles:["controller"], team:"LOUD", year:2023, rating:82, achievement:"LOCK//IN 2023 亚军" },
+  { id:"cauanzin", name:"cauanzin", roles:["initiator"], team:"LOUD", year:2023, rating:83, achievement:"LOCK//IN 2023 亚军" },
+  { id:"zmjjkk_23", name:"ZmjjKK", roles:["duelist"], team:"EDG", year:2023, rating:88, achievement:"Champions 2023 六强, 中国第一决斗" },
+  { id:"chichoo_23", name:"CHICHOO", roles:["sentinel"], team:"EDG", year:2023, rating:86, achievement:"Champions 2023 六强" },
+  { id:"nobody_23", name:"nobody", roles:["initiator"], team:"EDG", year:2023, rating:83, achievement:"Champions 2023 六强" },
+  { id:"smoggy_23", name:"Smoggy", roles:["flex","controller"], team:"EDG", year:2023, rating:84, achievement:"Champions 2023 六强" },
+  { id:"haodong", name:"Haodong", roles:["controller","flex"], team:"EDG", year:2023, rating:80, achievement:"Champions 2023 六强 (IGL)" },
+  { id:"stax_23", name:"stax", roles:["flex","initiator"], team:"DRX", year:2023, rating:85, achievement:"VCT Pacific 亚军" },
+  { id:"mako_23", name:"MaKo", roles:["controller"], team:"DRX", year:2023, rating:87, achievement:"VCT Pacific 亚军" },
+  { id:"buzz_23", name:"BuZz", roles:["duelist","flex"], team:"DRX", year:2023, rating:83, achievement:"VCT Pacific 亚军" },
+  { id:"zekken_23", name:"zekken", roles:["duelist"], team:"SEN", year:2023, rating:85, achievement:"SEN重建核心" },
+  { id:"tenz_23", name:"TenZ", roles:["duelist","flex"], team:"SEN", year:2023, rating:88, achievement:"SEN重建旗帜" },
+  { id:"marved_23", name:"Marved", roles:["controller"], team:"SEN", year:2023, rating:84, achievement:"前OpTic冠军加入" },
+  { id:"sayf", name:"Sayf", roles:["duelist","flex"], team:"TL", year:2023, rating:82, achievement:"EMEA 稳定首发" },
+  { id:"asuna_23", name:"Asuna", roles:["duelist"], team:"100T", year:2023, rating:84, achievement:"Americas 明星决斗" },
+  { id:"stellar_23", name:"stellar", roles:["controller","flex"], team:"100T", year:2023, rating:79, achievement:"100T IGL" },
+  { id:"bang_23", name:"bang", roles:["sentinel","controller"], team:"100T", year:2023, rating:81, achievement:"100T 稳定哨位" },
+
+  // ===== 2024 =====
+  { id:"zmjjkk_24", name:"ZmjjKK", roles:["duelist"], team:"EDG", year:2024, rating:97, achievement:"Champions 2024 冠军+MVP, 决赛111杀" },
+  { id:"chichoo_24", name:"CHICHOO", roles:["sentinel"], team:"EDG", year:2024, rating:93, achievement:"Champions 2024 冠军, 残局之王" },
+  { id:"nobody_24", name:"nobody", roles:["initiator","flex"], team:"EDG", year:2024, rating:88, achievement:"Champions 2024 冠军 (IGL)" },
+  { id:"smoggy_24", name:"Smoggy", roles:["flex","controller"], team:"EDG", year:2024, rating:87, achievement:"Champions 2024 冠军" },
+  { id:"s1mon", name:"S1Mon", roles:["initiator"], team:"EDG", year:2024, rating:86, achievement:"Champions 2024 冠军" },
+  { id:"tenz_24", name:"TenZ", roles:["controller","flex","duelist"], team:"SEN", year:2024, rating:92, achievement:"Masters Madrid 2024 冠军, 双位置冠军" },
+  { id:"zekken_24", name:"zekken", roles:["duelist"], team:"SEN", year:2024, rating:93, achievement:"Masters Madrid 2024 冠军" },
+  { id:"sacy_24", name:"Sacy", roles:["initiator"], team:"SEN", year:2024, rating:88, achievement:"Masters Madrid 2024 冠军, 双冠选手" },
+  { id:"johnqt", name:"johnqt", roles:["flex","sentinel"], team:"SEN", year:2024, rating:83, achievement:"Masters Madrid 2024 冠军 (IGL)" },
+  { id:"zellsis", name:"Zellsis", roles:["flex","initiator"], team:"SEN", year:2024, rating:80, achievement:"Masters Madrid 2024 冠军" },
+  { id:"t3xture", name:"t3xture", roles:["duelist"], team:"GEN", year:2024, rating:94, achievement:"Masters Shanghai 2024 冠军, 年度决斗" },
+  { id:"meteor_24", name:"Meteor", roles:["flex","sentinel"], team:"GEN", year:2024, rating:91, achievement:"Masters Shanghai 2024 冠军" },
+  { id:"karon", name:"Karon", roles:["controller"], team:"GEN", year:2024, rating:89, achievement:"Masters Shanghai 2024 冠军, Pacific MVP" },
+  { id:"munchkin", name:"Munchkin", roles:["flex","initiator"], team:"GEN", year:2024, rating:86, achievement:"Masters Shanghai 2024 冠军 (IGL)" },
+  { id:"lakia_24", name:"Lakia", roles:["initiator"], team:"GEN", year:2024, rating:83, achievement:"Masters Shanghai 2024 冠军" },
+  { id:"miniboo", name:"MiniBoo", roles:["duelist"], team:"TH", year:2024, rating:89, achievement:"Shanghai+Champions 2024 双亚" },
+  { id:"wo0t", name:"Wo0t", roles:["flex","duelist"], team:"TH", year:2024, rating:90, achievement:"Shanghai+Champions 2024 双亚" },
+  { id:"benjyfishy", name:"benjyfishy", roles:["sentinel"], team:"TH", year:2024, rating:87, achievement:"Shanghai+Champions 2024 双亚" },
+  { id:"riens_24", name:"RieNs", roles:["initiator"], team:"TH", year:2024, rating:84, achievement:"Shanghai+Champions 2024 双亚" },
+  { id:"boo_24", name:"Boo", roles:["controller"], team:"TH", year:2024, rating:85, achievement:"Shanghai+Champions 2024 双亚 (IGL)" },
+  { id:"aspas_24", name:"aspas", roles:["duelist"], team:"LEV", year:2024, rating:95, achievement:"Champions 2024 季军, 单图击杀纪录" },
+  { id:"tex_24", name:"tex", roles:["sentinel"], team:"LEV", year:2024, rating:86, achievement:"Champions 2024 季军" },
+  { id:"c0m_24", name:"C0M", roles:["initiator"], team:"LEV", year:2024, rating:83, achievement:"Champions 2024 季军" },
+  { id:"kingg_24", name:"kiNgg", roles:["flex","controller"], team:"LEV", year:2024, rating:82, achievement:"Champions 2024 季军 (IGL)" },
+  { id:"mazino_24", name:"Mazino", roles:["initiator","flex"], team:"LEV", year:2024, rating:81, achievement:"Champions 2024 季军" },
+  { id:"leaf_24", name:"leaf", roles:["duelist","flex"], team:"G2", year:2024, rating:86, achievement:"Masters Shanghai 2024 季军" },
+  { id:"trent_24", name:"trent", roles:["initiator"], team:"G2", year:2024, rating:85, achievement:"Masters Shanghai 2024 季军" },
+  { id:"valyn_24", name:"valyn", roles:["flex","controller"], team:"G2", year:2024, rating:83, achievement:"Masters Shanghai 2024 季军 (IGL)" },
+  { id:"whzy_24", name:"whzy", roles:["duelist"], team:"BLG", year:2024, rating:82, achievement:"VCT CN 2024 亚军" },
+  { id:"knight_24", name:"Knight", roles:["initiator"], team:"BLG", year:2024, rating:79, achievement:"VCT CN 2024 亚军" },
+  { id:"biank_24", name:"Biank", roles:["sentinel","flex"], team:"BLG", year:2024, rating:81, achievement:"VCT CN 2024 亚军" },
+  { id:"yosemite_24", name:"yosemite", roles:["controller","flex"], team:"BLG", year:2024, rating:80, achievement:"VCT CN 2024 亚军" },
+  { id:"kai_24", name:"Kai", roles:["duelist"], team:"TE", year:2024, rating:80, achievement:"Champions 2024 击败LEV" },
+  { id:"fengf_24", name:"FengF", roles:["controller","flex"], team:"TE", year:2024, rating:81, achievement:"Champions 2024 参赛" },
+  { id:"luok1ng_24", name:"LuoK1ng", roles:["sentinel","initiator"], team:"TE", year:2024, rating:79, achievement:"Champions 2024 参赛" },
+  { id:"heybay_24", name:"heybay", roles:["initiator","flex"], team:"TE", year:2024, rating:78, achievement:"VCT CN 2024" },
+  { id:"rb_24", name:"Rb", roles:["flex","initiator"], team:"TEC", year:2024, rating:80, achievement:"VCT CN 2024" },
+  { id:"sword9_24", name:"sword9", roles:["controller","flex"], team:"AG", year:2024, rating:78, achievement:"VCT CN 2024 IGL" },
+  { id:"spitfires_24", name:"Spitfires", roles:["duelist"], team:"AG", year:2024, rating:79, achievement:"VCT CN 2024" },
+  { id:"delb_24", name:"DeLb", roles:["flex","initiator"], team:"AG", year:2024, rating:80, achievement:"VCT CN 2024" },
+  { id:"bunt_24", name:"Bunt", roles:["controller","flex"], team:"AG", year:2024, rating:77, achievement:"VCT CN 2024" },
+  { id:"monk_24", name:"monk", roles:["sentinel"], team:"AG", year:2024, rating:76, achievement:"VCT CN 2024" },
+  // G2 2024 full roster
+  { id:"icy_24", name:"icy", roles:["duelist"], team:"G2", year:2024, rating:84, achievement:"Masters Shanghai 2024 季军" },
+  { id:"jonahp_24", name:"JonahP", roles:["initiator"], team:"G2", year:2024, rating:82, achievement:"Masters Shanghai 2024 季军" },
+  // SEN 2023 full roster
+  { id:"pancada_23", name:"pANcada", roles:["controller"], team:"SEN", year:2023, rating:82, achievement:"SEN 2023 赛季" },
+  { id:"sacy_23", name:"Sacy", roles:["initiator"], team:"SEN", year:2023, rating:85, achievement:"SEN 2023 赛季" },
+  { id:"dephh_23", name:"dephh", roles:["flex","controller"], team:"SEN", year:2023, rating:78, achievement:"SEN 2023 IGL" },
+  // TEC 2024
+  { id:"abo_24", name:"Abo", roles:["duelist"], team:"TEC", year:2024, rating:82, achievement:"VCT CN 2024" },
+  { id:"lockm_24", name:"LockM", roles:["sentinel","flex"], team:"TEC", year:2024, rating:79, achievement:"VCT CN 2024" },
+  { id:"kawaii_24", name:"kawaii", roles:["controller"], team:"TEC", year:2024, rating:78, achievement:"VCT CN 2024" },
+  { id:"qiuye_24", name:"qiuye", roles:["initiator","flex"], team:"TEC", year:2024, rating:77, achievement:"VCT CN 2024" },
+  // DRX 2023
+  { id:"zest_23", name:"Zest", roles:["initiator","flex"], team:"DRX", year:2023, rating:82, achievement:"VCT Pacific 亚军" },
+  { id:"foxy9_23", name:"foxy9", roles:["duelist"], team:"DRX", year:2023, rating:78, achievement:"DRX 第六人" },
+  // TL 2023
+  { id:"nats_23", name:"nAts", roles:["sentinel"], team:"TL", year:2023, rating:89, achievement:"EMEA 顶级哨位" },
+  { id:"redgar_23", name:"Redgar", roles:["flex","controller"], team:"TL", year:2023, rating:82, achievement:"前Gambit IGL" },
+  // 100T 2023
+  { id:"cryo_23", name:"Cryocells", roles:["duelist"], team:"100T", year:2023, rating:83, achievement:"Americas 明星决斗" },
+  { id:"eeiu_23", name:"eeiu", roles:["initiator","flex"], team:"100T", year:2023, rating:77, achievement:"100T 先锋位" },
+
+  // ===== 2025 =====
+  { id:"ethan_25", name:"Ethan", roles:["initiator","flex"], team:"NRG", year:2025, rating:94, achievement:"Champions 2025 冠军, 首位双冠王" },
+  { id:"mada_25", name:"mada", roles:["duelist"], team:"NRG", year:2025, rating:91, achievement:"Champions 2025 冠军 (新秀)" },
+  { id:"brawk_25", name:"brawk", roles:["initiator"], team:"NRG", year:2025, rating:93, achievement:"Champions 2025 冠军+MVP" },
+  { id:"s0m_25", name:"s0m", roles:["controller"], team:"NRG", year:2025, rating:87, achievement:"Champions 2025 冠军" },
+  { id:"skuba_25", name:"skuba", roles:["sentinel"], team:"NRG", year:2025, rating:84, achievement:"Champions 2025 冠军 (新秀)" },
+  { id:"stax_25", name:"stax", roles:["flex","initiator"], team:"T1", year:2025, rating:87, achievement:"Masters Bangkok 2025 冠军 (IGL)" },
+  { id:"izu_25", name:"iZu", roles:["duelist"], team:"T1", year:2025, rating:89, achievement:"Masters Bangkok 2025 冠军" },
+  { id:"buzz_25", name:"BuZz", roles:["flex","duelist"], team:"T1", year:2025, rating:86, achievement:"Masters Bangkok 2025 冠军" },
+  { id:"meteor_25", name:"Meteor", roles:["sentinel","flex"], team:"T1", year:2025, rating:90, achievement:"Masters Bangkok 2025 冠军" },
+  { id:"sylvan_25", name:"Sylvan", roles:["controller"], team:"T1", year:2025, rating:83, achievement:"Masters Bangkok 2025 冠军" },
+  { id:"f0rsaken_25", name:"f0rsakeN", roles:["controller","flex"], team:"PRX", year:2025, rating:93, achievement:"Masters Toronto 2025 冠军+MVP" },
+  { id:"jinggg_25", name:"Jinggg", roles:["duelist"], team:"PRX", year:2025, rating:90, achievement:"Masters Toronto 2025 冠军" },
+  { id:"something_25", name:"something", roles:["duelist"], team:"PRX", year:2025, rating:89, achievement:"Masters Toronto 2025 冠军" },
+  { id:"d4v41_25", name:"d4v41", roles:["sentinel"], team:"PRX", year:2025, rating:84, achievement:"Masters Toronto 2025 冠军" },
+  { id:"patmen_25", name:"PatMen", roles:["initiator"], team:"PRX", year:2025, rating:80, achievement:"Masters Toronto 2025 冠军" },
+  { id:"jawgemo_25", name:"jawgemo", roles:["duelist","flex"], team:"G2", year:2025, rating:90, achievement:"Masters Bangkok 2025 亚军, 决赛103杀" },
+  { id:"valyn_25", name:"valyn", roles:["flex","controller"], team:"G2", year:2025, rating:85, achievement:"Americas 三冠王 (IGL)" },
+  { id:"trent_25", name:"trent", roles:["initiator"], team:"G2", year:2025, rating:87, achievement:"Americas 三冠王, Tejo专精" },
+  { id:"jonahp_25", name:"JonahP", roles:["initiator"], team:"G2", year:2025, rating:83, achievement:"Americas 三冠王" },
+  { id:"leaf_25", name:"leaf", roles:["flex","duelist"], team:"G2", year:2025, rating:86, achievement:"Americas 三冠王" },
+  { id:"derke_25", name:"Derke", roles:["duelist"], team:"VIT", year:2025, rating:92, achievement:"EMEA Kickoff 2025 冠军" },
+  { id:"less_25", name:"Less", roles:["sentinel"], team:"VIT", year:2025, rating:90, achievement:"EMEA Kickoff 2025 冠军" },
+  { id:"sayf_25", name:"Sayf", roles:["flex","controller"], team:"VIT", year:2025, rating:84, achievement:"EMEA Kickoff 2025 冠军 (IGL)" },
+  { id:"kicks_25", name:"Kicks", roles:["controller"], team:"VIT", year:2025, rating:82, achievement:"EMEA Kickoff 2025 冠军" },
+  { id:"trexx_25", name:"trexx", roles:["initiator","flex"], team:"VIT", year:2025, rating:83, achievement:"EMEA Kickoff 2025 冠军" },
+  { id:"boaster_25", name:"Boaster", roles:["controller","flex"], team:"FNC", year:2025, rating:84, achievement:"Toronto+Champions 2025 双亚 (IGL)" },
+  { id:"alfajer_25", name:"Alfajer", roles:["sentinel"], team:"FNC", year:2025, rating:91, achievement:"Toronto+Champions 2025 双亚" },
+  { id:"chronicle_25", name:"Chronicle", roles:["flex","initiator","controller"], team:"FNC", year:2025, rating:89, achievement:"Toronto+Champions 2025 双亚" },
+  { id:"kaajak_25", name:"kaajak", roles:["duelist"], team:"FNC", year:2025, rating:89, achievement:"FNC 2025 决斗, Stage1决赛73杀" },
+  { id:"crashies_25", name:"crashies", roles:["initiator"], team:"FNC", year:2025, rating:86, achievement:"FNC 2025 先锋, 前OpTic冠军" },
+  { id:"whzy_25", name:"whzy", roles:["duelist"], team:"BLG", year:2025, rating:86, achievement:"VCT CN Stage 1 2025 冠军" },
+  { id:"nephh_25", name:"nephh", roles:["initiator"], team:"BLG", year:2025, rating:82, achievement:"VCT CN Stage 1 2025 冠军" },
+  { id:"rushia_25", name:"rushia", roles:["controller","flex"], team:"BLG", year:2025, rating:79, achievement:"VCT CN Stage 1 2025 冠军" },
+  { id:"levius_25", name:"Levius", roles:["sentinel"], team:"BLG", year:2025, rating:78, achievement:"VCT CN Stage 1 2025 冠军" },
+  { id:"siufatbb_25", name:"SiuFatBB", roles:["flex","initiator"], team:"WOL", year:2025, rating:84, achievement:"Masters Toronto 2025 季军 (IGL)" },
+  { id:"spring_25", name:"Spring", roles:["controller","duelist"], team:"WOL", year:2025, rating:82, achievement:"Masters Toronto 2025 季军" },
+  { id:"yosemite_25", name:"yosemite", roles:["sentinel"], team:"WOL", year:2025, rating:81, achievement:"Masters Toronto 2025 季军" },
+  { id:"jowa_25", name:"jowa", roles:["duelist","flex"], team:"WOL", year:2025, rating:80, achievement:"Masters Toronto 2025 季军" },
+  { id:"satoshi_25", name:"Satoshi", roles:["initiator","flex"], team:"WOL", year:2025, rating:79, achievement:"Masters Toronto 2025 季军" },
+  // BLG/TE 补充
+  { id:"bear_24", name:"B3Ar", roles:["flex","initiator"], team:"BLG", year:2024, rating:79, achievement:"VCT CN 2024" },
+  { id:"cxyy_24", name:"cxyy", roles:["controller","flex"], team:"TE", year:2024, rating:77, achievement:"VCT CN 2024" },
+  // XLG 2025 — VCT CN Stage 1 冠军 (Ascension升级)
+  { id:"rarga_25", name:"Rarga", roles:["duelist"], team:"XLG", year:2025, rating:88, achievement:"VCT CN Stage 1 2025 冠军+FMVP" },
+  { id:"happywei_25", name:"happywei", roles:["sentinel"], team:"XLG", year:2025, rating:84, achievement:"VCT CN Stage 1 2025 冠军" },
+  { id:"coconut_25", name:"coconut", roles:["controller","initiator"], team:"XLG", year:2025, rating:83, achievement:"VCT CN Stage 1 2025 冠军" },
+  { id:"viva_25", name:"Viva", roles:["flex","initiator"], team:"XLG", year:2025, rating:82, achievement:"VCT CN Stage 1 2025 冠军" },
+  { id:"noman_25", name:"NoMan", roles:["initiator","flex"], team:"XLG", year:2025, rating:79, achievement:"Champions Paris 2025 参赛" },
+
+  // ===== 2026 =====
+  // LEV — Masters London 2026 冠军 (败者组一穿五)
+  { id:"kingg_26", name:"kiNgg", roles:["flex","controller"], team:"LEV", year:2026, rating:89, achievement:"Masters London 2026 冠军 (IGL)" },
+  { id:"neon_26", name:"Neon", roles:["duelist","flex"], team:"LEV", year:2026, rating:94, achievement:"Masters London 2026 MVP, 决赛221ACS" },
+  { id:"spike_26", name:"spike", roles:["duelist"], team:"LEV", year:2026, rating:90, achievement:"Masters London 2026 冠军, Neon专精" },
+  { id:"sato_26", name:"Sato", roles:["duelist","flex"], team:"LEV", year:2026, rating:88, achievement:"Masters London 2026 冠军, Phoenix专精" },
+  { id:"blowz_26", name:"blowz", roles:["initiator","flex"], team:"LEV", year:2026, rating:86, achievement:"Masters London 2026 冠军, 青训晋升" },
+  // NS — Masters Santiago 2026 冠军 (Ascension奇迹)
+  { id:"dambi_26", name:"Dambi", roles:["duelist"], team:"NS", year:2026, rating:93, achievement:"Masters Santiago 2026 MVP, Neon之王" },
+  { id:"xross_26", name:"Xross", roles:["initiator"], team:"NS", year:2026, rating:91, achievement:"Masters Santiago 2026 冠军, 决赛1.57rating" },
+  { id:"rb_26", name:"Rb", roles:["flex","initiator"], team:"NS", year:2026, rating:87, achievement:"Masters Santiago 2026 冠军 (队长)" },
+  { id:"francis_26", name:"Francis", roles:["controller","flex"], team:"NS", year:2026, rating:84, achievement:"Masters Santiago 2026 冠军" },
+  { id:"ivy_26", name:"Ivy", roles:["sentinel","flex"], team:"NS", year:2026, rating:83, achievement:"Masters Santiago 2026 冠军" },
+  // MIBR — 银河战舰
+  { id:"aspas_26", name:"aspas", roles:["duelist"], team:"MIBR", year:2026, rating:96, achievement:"2026银河战舰, 2022世界冠军+双料年度最佳" },
+  { id:"zekken_26", name:"zekken", roles:["duelist","flex"], team:"MIBR", year:2026, rating:95, achievement:"Masters Madrid 2024 MVP, 银河战舰双核" },
+  { id:"tex_26", name:"tex", roles:["sentinel"], team:"MIBR", year:2026, rating:87, achievement:"2026银河战舰, 前LEV季军成员" },
+  { id:"mazino_26", name:"Mazino", roles:["initiator","flex"], team:"MIBR", year:2026, rating:85, achievement:"2026银河战舰, 前LEV季军成员" },
+  { id:"verno_26", name:"Verno", roles:["flex","controller"], team:"MIBR", year:2026, rating:87, achievement:"2026银河战舰 (IGL), 2025 Champs六强" },
+  // BBL — EMEA Kickoff 2026
+  { id:"rose_26", name:"Rosé", roles:["duelist"], team:"BBL", year:2026, rating:85, achievement:"EMEA Kickoff 2026, Ascension冠军" },
+  { id:"crewen_26", name:"Crewen", roles:["flex","initiator"], team:"BBL", year:2026, rating:83, achievement:"EMEA Kickoff 2026" },
+  { id:"loita_26", name:"Loita", roles:["controller"], team:"BBL", year:2026, rating:81, achievement:"EMEA Kickoff 2026" },
+  { id:"lar0k_26", name:"Lar0k", roles:["sentinel","flex"], team:"BBL", year:2026, rating:87, achievement:"EMEA Kickoff 2026" },
+  { id:"umu7_26", name:"umu7", roles:["initiator"], team:"BBL", year:2026, rating:78, achievement:"EMEA Kickoff 2026" },
+  // M8 — Gentle Mates, EMEA Kickoff 2026
+  { id:"starxo_26", name:"starxo", roles:["controller","flex"], team:"M8", year:2026, rating:83, achievement:"EMEA Kickoff 2026, Champions 2021冠军 (IGL)" },
+  { id:"marteen_26", name:"marteen", roles:["duelist"], team:"M8", year:2026, rating:92, achievement:"EMEA Kickoff 2026" },
+  { id:"bipo_26", name:"bipo", roles:["initiator","flex"], team:"M8", year:2026, rating:81, achievement:"EMEA Kickoff 2026" },
+  { id:"minny_26", name:"Minny", roles:["sentinel"], team:"M8", year:2026, rating:79, achievement:"EMEA Kickoff 2026" },
+  { id:"glyph_26", name:"GLYPH", roles:["flex","duelist"], team:"M8", year:2026, rating:80, achievement:"EMEA Kickoff 2026" },
+];
+
+const PLAYER_MAP = {};
+PLAYERS.forEach(p => { PLAYER_MAP[p.id] = p; });
+
+// ============================================================
+// TEAM POOL (~40 combinations)
+// ============================================================
+const TEAM_POOL = [
+  { id:"sen_2021", name:"Sentinels", year:2021, region:"AMER", achievement:"🏆 Masters Reykjavik 冠军", playerIds:["tenz_21","shahzam","dapr","sick_21","zombs"] },
+  { id:"ace_2021", name:"Acend", year:2021, region:"EMEA", achievement:"🏆 Champions 2021 世界冠军", playerIds:["cned","zeek","bonecold","starxo","kiles"] },
+  { id:"gmb_2021", name:"Gambit", year:2021, region:"EMEA", achievement:"🏆 Masters Berlin 冠军", playerIds:["nats","chronicle_21","redgar","d3ffo","sheydos"] },
+  { id:"vs_2021", name:"Vision Strikers", year:2021, region:"PAC", achievement:"🔥 102连胜纪录", playerIds:["stax_21","buzz_21","rb_21","mako_21","zest_21"] },
+  { id:"tl_2021", name:"Team Liquid", year:2021, region:"EMEA", achievement:"Champions 2021 四强", playerIds:["scream","soulcas","l1nk","jamppi_21","nivera"] },
+  { id:"optc_2022", name:"OpTic Gaming", year:2022, region:"AMER", achievement:"🏆 Masters Reykjavik 冠军", playerIds:["yay","fns","crashies","marved","victor_22"] },
+  { id:"loud_2022", name:"LOUD", year:2022, region:"AMER", achievement:"🏆 Champions 2022 世界冠军", playerIds:["aspas_22","less_22","saadhak","sacy_22","pancada"] },
+  { id:"fpx_2022", name:"FunPlus Phoenix", year:2022, region:"EMEA", achievement:"🏆 Masters Copenhagen 冠军", playerIds:["ardiis","shao","suygetsu","ange1","zyppan"] },
+  { id:"prx_2022", name:"Paper Rex", year:2022, region:"PAC", achievement:"Masters Copenhagen 亚军", playerIds:["f0rsaken_22","jinggg_22","d4v41_22","mindfreak","benkai"] },
+  { id:"zeta_2022", name:"ZETA DIVISION", year:2022, region:"PAC", achievement:"Masters Reykjavik 季军", playerIds:["laz","crow_22","dep_22","sugarz3ro","tennn_22"] },
+  { id:"drx_2022", name:"DRX", year:2022, region:"PAC", achievement:"Champions 2022 季军", playerIds:["stax_21","buzz_21","rb_21","mako_21","zest_22"] },
+  { id:"fnc_2023", name:"Fnatic", year:2023, region:"EMEA", achievement:"🏆 LOCK//IN + Tokyo 双冠王朝", playerIds:["derke_23","leo_23","alfajer_23","chronicle_23","boaster"] },
+  { id:"eg_2023", name:"Evil Geniuses", year:2023, region:"AMER", achievement:"🏆 Champions 2023 世界冠军", playerIds:["demon1","ethan_23","jawgemo_23","boostio","c0m"] },
+  { id:"prx_2023", name:"Paper Rex", year:2023, region:"PAC", achievement:"Champions 2023 亚军", playerIds:["something_23","jinggg_23","f0rsaken_23","d4v41_23","mindfreak"] },
+  { id:"loud_2023", name:"LOUD", year:2023, region:"AMER", achievement:"LOCK//IN 亚军", playerIds:["aspas_23","less_23","tuyz","cauanzin","saadhak"] },
+  { id:"edg_2023", name:"EDward Gaming", year:2023, region:"CN", achievement:"Champions 2023 六强", playerIds:["zmjjkk_23","chichoo_23","nobody_23","smoggy_23","haodong"] },
+  { id:"drx_2023", name:"DRX", year:2023, region:"PAC", achievement:"VCT Pacific 亚军", playerIds:["stax_23","mako_23","buzz_23","zest_23","foxy9_23"] },
+  { id:"sen_2023", name:"Sentinels", year:2023, region:"AMER", achievement:"Masters Madrid前的重建期", playerIds:["zekken_23","tenz_23","marved_23","pancada_23","sacy_23","dephh_23"] },
+  { id:"tl_2023", name:"Team Liquid", year:2023, region:"EMEA", achievement:"EMEA 稳定强队", playerIds:["sayf","soulcas","jamppi_21","nats_23","redgar_23"] },
+  { id:"100t_2023", name:"100 Thieves", year:2023, region:"AMER", achievement:"Americas 季后赛常客", playerIds:["asuna_23","stellar_23","bang_23","cryo_23","eeiu_23"] },
+  { id:"edg_2024", name:"EDward Gaming", year:2024, region:"CN", achievement:"🏆 Champions 2024 世界冠军", playerIds:["zmjjkk_24","chichoo_24","nobody_24","smoggy_24","s1mon"] },
+  { id:"sen_2024", name:"Sentinels", year:2024, region:"AMER", achievement:"🏆 Masters Madrid 冠军", playerIds:["tenz_24","zekken_24","sacy_24","johnqt","zellsis"] },
+  { id:"gen_2024", name:"Gen.G", year:2024, region:"PAC", achievement:"🏆 Masters Shanghai 冠军", playerIds:["t3xture","meteor_24","karon","munchkin","lakia_24"] },
+  { id:"th_2024", name:"Team Heretics", year:2024, region:"EMEA", achievement:"Shanghai+Champions 双亚", playerIds:["miniboo","wo0t","benjyfishy","riens_24","boo_24"] },
+  { id:"lev_2024", name:"Leviatán", year:2024, region:"AMER", achievement:"Champions 2024 季军", playerIds:["aspas_24","tex_24","c0m_24","kingg_24","mazino_24"] },
+  { id:"g2_2024", name:"G2 Esports", year:2024, region:"AMER", achievement:"Masters Shanghai 季军", playerIds:["leaf_24","trent_24","valyn_24","icy_24","jonahp_24"] },
+  { id:"blg_2024", name:"Bilibili Gaming", year:2024, region:"CN", achievement:"VCT CN 亚军", playerIds:["whzy_24","knight_24","biank_24","yosemite_24","bear_24"] },
+  { id:"te_2024", name:"Trace Esports", year:2024, region:"CN", achievement:"Champions 2024 参赛", playerIds:["kai_24","fengf_24","luok1ng_24","heybay_24","cxyy_24"] },
+  { id:"tec_2024", name:"Titan Esports Club", year:2024, region:"CN", achievement:"VCT CN 参赛", playerIds:["rb_24","abo_24","lockm_24","kawaii_24","qiuye_24"] },
+  { id:"ag_2024", name:"All Gamers", year:2024, region:"CN", achievement:"VCT CN 参赛", playerIds:["sword9_24","spitfires_24","delb_24","bunt_24","monk_24"] },
+  { id:"nrg_2025", name:"NRG Esports", year:2025, region:"AMER", achievement:"🏆 Champions 2025 世界冠军", playerIds:["ethan_25","mada_25","brawk_25","s0m_25","skuba_25"] },
+  { id:"t1_2025", name:"T1", year:2025, region:"PAC", achievement:"🏆 Masters Bangkok 冠军", playerIds:["stax_25","izu_25","buzz_25","meteor_25","sylvan_25"] },
+  { id:"prx_2025", name:"Paper Rex", year:2025, region:"PAC", achievement:"🏆 Masters Toronto 冠军", playerIds:["f0rsaken_25","jinggg_25","something_25","d4v41_25","patmen_25"] },
+  { id:"g2_2025", name:"G2 Esports", year:2025, region:"AMER", achievement:"Americas 三冠王", playerIds:["jawgemo_25","valyn_25","trent_25","jonahp_25","leaf_25"] },
+  { id:"vit_2025", name:"Team Vitality", year:2025, region:"EMEA", achievement:"EMEA Kickoff 冠军", playerIds:["derke_25","less_25","sayf_25","kicks_25","trexx_25"] },
+  { id:"fnc_2025", name:"Fnatic", year:2025, region:"EMEA", achievement:"Toronto+Champions 双亚", playerIds:["boaster_25","alfajer_25","chronicle_25","kaajak_25","crashies_25"] },
+  { id:"blg_2025", name:"Bilibili Gaming", year:2025, region:"CN", achievement:"VCT CN Stage 1 冠军", playerIds:["whzy_25","nephh_25","rushia_25","levius_25","bear_24"] },
+  { id:"xlg_2025", name:"Xi Lai Gaming", year:2025, region:"CN", achievement:"🏆 VCT CN Stage 1 冠军 (Ascension升级)", playerIds:["rarga_25","happywei_25","coconut_25","viva_25","noman_25"] },
+  { id:"wol_2025", name:"Wolves Esports", year:2025, region:"CN", achievement:"Masters Toronto 季军", playerIds:["siufatbb_25","spring_25","yosemite_25","jowa_25","satoshi_25"] },
+  { id:"edg_2025", name:"EDward Gaming", year:2025, region:"CN", achievement:"卫冕冠军", playerIds:["zmjjkk_24","chichoo_24","nobody_24","smoggy_24","s1mon"] },
+  // --- 2026 ---
+  { id:"lev_2026", name:"Leviatán", year:2026, region:"AMER", achievement:"🏆 Masters London 2026 冠军 (一穿五)", playerIds:["kingg_26","neon_26","spike_26","sato_26","blowz_26"] },
+  { id:"ns_2026", name:"Nongshim RedForce", year:2026, region:"PAC", achievement:"🏆 Masters Santiago 2026 冠军 (Ascension奇迹)", playerIds:["dambi_26","xross_26","rb_26","francis_26","ivy_26"] },
+  { id:"mibr_2026", name:"MIBR", year:2026, region:"AMER", achievement:"⭐ 银河战舰 (aspas+zekken+LEV三人组)", playerIds:["aspas_26","zekken_26","tex_26","mazino_26","verno_26"] },
+  { id:"bbl_2026", name:"BBL Esports", year:2026, region:"EMEA", achievement:"EMEA Kickoff 2026", playerIds:["rose_26","crewen_26","loita_26","lar0k_26","umu7_26"] },
+  { id:"m8_2026", name:"Gentle Mates", year:2026, region:"EMEA", achievement:"EMEA Kickoff 2026", playerIds:["starxo_26","marteen_26","bipo_26","minny_26","glyph_26"] },
+];
+
+// ============================================================
+// TOURNAMENTS
+// ============================================================
+const TOURNAMENTS = [
+  { id:"kickoff", name:"Kickoff 启幕赛", icon:"🔥", opponentAvg:74, opponentVariance:6, teamVariance:3, totalTeams:8 },
+  { id:"stage1", name:"Stage 1 联赛第一阶段", icon:"⚔️", opponentAvg:76, opponentVariance:5.5, teamVariance:3, totalTeams:10 },
+  { id:"masters1", name:"Masters 1 大师赛", icon:"🏆", opponentAvg:81, opponentVariance:5, teamVariance:3.5, totalTeams:12 },
+  { id:"stage2", name:"Stage 2 联赛第二阶段", icon:"⚡", opponentAvg:79, opponentVariance:5, teamVariance:3.5, totalTeams:10 },
+  { id:"masters2", name:"Masters 2 大师赛", icon:"👑", opponentAvg:85, opponentVariance:4.5, teamVariance:4, totalTeams:12 },
+  { id:"champions", name:"Champions 全球冠军赛", icon:"🌟", opponentAvg:88, opponentVariance:4, teamVariance:4.5, totalTeams:16 },
+];
+
+// ============================================================
+// 5 SLOTS — each with a suggested role label
+// ============================================================
+const SLOTS = [
+  { id:0, role:"duelist", label:"决斗者", icon:"⚔️", desc:"突破手" },
+  { id:1, role:"initiator", label:"先锋", icon:"👁️", desc:"信息位" },
+  { id:2, role:"controller", label:"控场", icon:"🌫️", desc:"烟雾位" },
+  { id:3, role:"sentinel", label:"哨位", icon:"🛡️", desc:"防守位" },
+  { id:4, role:"flex", label:"自由人", icon:"🎯", desc:"多面手" },
+];
+
+// ============================================================
+// GAME STATE
+// ============================================================
+const state = {
+  currentRound: 0,               // 0-4
+  draftSlots: [null,null,null,null,null],  // player IDs or null
+  activeSlot: -1,                // which empty slot is selected for filling
+  pendingMove: null,             // {fromSlot, playerId} when moving a placed player
+  skipTeamRemaining: 1,
+  skipYearRemaining: 1,
+  currentTeam: null,
+  simulationResults: [],
+  playerStats: [],          // per-tournament stats for each player
+  formEffects: [],          // per-tournament form effects
+  tradeOffer: null,         // { players: [], selectedToDrop: playerId, selectedToAdd: playerId }
+  tradeDone: false,         // whether trade was used this game
+  showRatings: false,       // toggle for showing player ratings during draft
+  shareData: null,
+};
+
+// ============================================================
+// SCREEN MANAGEMENT
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + id);
+  if (el) el.classList.add('active');
+}
+
+// ============================================================
+// UTILITY
+// ============================================================
+function randomNormal(mean, stddev) {
+  let u1 = Math.random(), u2 = Math.random();
+  while (u1 === 0) u1 = Math.random();
+  while (u2 === 0) u2 = Math.random();
+  return mean + Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2) * stddev;
+}
+
+function geometricMean(ratings) {
+  return Math.pow(ratings.reduce((a, b) => a * b, 1), 1 / ratings.length);
+}
+
+function getStarHint(rating) {
+  if (rating >= 95) return '★★★★★';
+  if (rating >= 90) return '★★★★☆';
+  if (rating >= 85) return '★★★☆☆';
+  if (rating >= 80) return '★★☆☆☆';
+  if (rating >= 75) return '★☆☆☆☆';
+  return '☆☆☆☆☆';
+}
+
+// Synergy bonus: +3 if player's roles include the slot's role
+const SYNERGY_BONUS = 3;
+// Chemistry bonus: +2 per player if 2+ share the same team
+const CHEMISTRY_BONUS = 2;
+
+function countTeamMates(draftSlots) {
+  // Returns map of team -> count of players from that team
+  const teamCount = {};
+  draftSlots.forEach(pid => {
+    if (!pid) return;
+    const p = PLAYER_MAP[pid];
+    if (!p) return;
+    const key = p.team + '_' + p.year;
+    teamCount[key] = (teamCount[key] || 0) + 1;
+  });
+  return teamCount;
+}
+
+function getChemistryBonus(playerId, draftSlots) {
+  const p = PLAYER_MAP[playerId];
+  if (!p) return 0;
+  const teamCount = countTeamMates(draftSlots);
+  const key = p.team + '_' + p.year;
+  const count = teamCount[key] || 0;
+  return count >= 2 ? CHEMISTRY_BONUS : 0;
+}
+
+function getEffectiveRating(playerId, slotIndex) {
+  const p = PLAYER_MAP[playerId];
+  if (!p) return 0;
+  let rating = p.rating;
+  // Role synergy
+  if (p.roles.includes(SLOTS[slotIndex].role)) rating += SYNERGY_BONUS;
+  // Team chemistry
+  rating += getChemistryBonus(playerId, state.draftSlots);
+  return rating;
+}
+
+function hasSynergy(playerId, slotIndex) {
+  const p = PLAYER_MAP[playerId];
+  if (!p) return false;
+  return p.roles.includes(SLOTS[slotIndex].role);
+}
+
+function hasChemistry(playerId, draftSlots) {
+  return getChemistryBonus(playerId, draftSlots) > 0;
+}
+
+// ============================================================
+// GAME START
+// ============================================================
+function startGame() {
+  state.currentRound = 0;
+  state.draftSlots = [null,null,null,null,null];
+  state.activeSlot = -1;
+  state.pendingMove = null;
+  state.skipTeamRemaining = 1;
+  state.skipYearRemaining = 1;
+  state.simulationResults = [];
+  state.playerStats = [];
+  state.formEffects = [];
+  state.tradeOffer = null;
+  state.tradeDone = false;
+  state.shareData = null;
+  startRound();
+}
+
+// ============================================================
+// DRAFT: Start a round
+// ============================================================
+function startRound() {
+  state.activeSlot = -1;
+  state.pendingMove = null;
+  state.currentTeam = null;
+  rollTeam();
+  renderDraftScreen();
+  showScreen('draft');
+}
+
+// ============================================================
+// DRAFT: Roll random team
+// ============================================================
+function rollTeam() {
+  const usedPlayerIds = new Set(state.draftSlots.filter(Boolean));
+
+  // Filter teams that have at least 1 undrafted player
+  const availablePools = TEAM_POOL.filter(t =>
+    t.playerIds.some(pid => PLAYER_MAP[pid] && !usedPlayerIds.has(pid))
+  );
+
+  const pool = availablePools.length > 0 ? availablePools : TEAM_POOL;
+  state.currentTeam = pool[Math.floor(Math.random() * pool.length)];
+}
+
+// ============================================================
+// DRAFT: Skip team (keep year & region)
+// ============================================================
+function skipTeam() {
+  if (state.skipTeamRemaining <= 0) return;
+  state.skipTeamRemaining--;
+
+  const usedPlayerIds = new Set(state.draftSlots.filter(Boolean));
+  const sameYearRegion = TEAM_POOL.filter(t =>
+    t.year === state.currentTeam.year &&
+    t.region === state.currentTeam.region &&
+    t.id !== state.currentTeam.id &&
+    t.playerIds.some(pid => PLAYER_MAP[pid] && !usedPlayerIds.has(pid))
+  );
+
+  state.currentTeam = sameYearRegion.length > 0
+    ? sameYearRegion[Math.floor(Math.random() * sameYearRegion.length)]
+    : (() => { rollTeam(); return state.currentTeam; })();
+
+  state.activeSlot = -1;
+  renderDraftScreen();
+}
+
+// ============================================================
+// DRAFT: Skip year (keep team name)
+// ============================================================
+function skipYear() {
+  if (state.skipYearRemaining <= 0) return;
+  state.skipYearRemaining--;
+
+  const usedPlayerIds = new Set(state.draftSlots.filter(Boolean));
+  const diffYears = TEAM_POOL.filter(t =>
+    t.name === state.currentTeam.name &&
+    t.year !== state.currentTeam.year &&
+    t.playerIds.some(pid => PLAYER_MAP[pid] && !usedPlayerIds.has(pid))
+  );
+
+  state.currentTeam = diffYears.length > 0
+    ? diffYears[Math.floor(Math.random() * diffYears.length)]
+    : (() => { rollTeam(); return state.currentTeam; })();
+
+  state.activeSlot = -1;
+  renderDraftScreen();
+}
+
+// ============================================================
+// RATING TOGGLE
+// ============================================================
+function toggleRatings() {
+  state.showRatings = !state.showRatings;
+  const btn = document.getElementById('btn-toggle-ratings');
+  btn.textContent = '👁️ 显示评分: ' + (state.showRatings ? '开' : '关');
+  btn.style.borderColor = state.showRatings ? 'var(--gold)' : 'var(--border)';
+  btn.style.color = state.showRatings ? 'var(--gold)' : 'var(--text-dim)';
+  renderDraftScreen();
+}
+
+// ============================================================
+// DRAFT: Click a slot on the board
+//   - Empty slot: select as active target for next pick
+//   - Filled slot: pick up player to move to another slot
+//   - After picking up: click another slot to move/swap
+// ============================================================
+function clickSlot(slotIndex) {
+  const isFilled = state.draftSlots[slotIndex] !== null;
+
+  // If we have a player "in hand" (pending move)
+  if (state.pendingMove !== null) {
+    const fromIdx = state.pendingMove.fromSlot;
+    const heldPlayerId = state.pendingMove.playerId;
+
+    if (slotIndex === fromIdx) {
+      // Clicked same slot — cancel move, put player back
+      state.draftSlots[fromIdx] = heldPlayerId;
+      state.pendingMove = null;
+    } else if (isFilled) {
+      // Swap with another filled slot
+      state.draftSlots[fromIdx] = state.draftSlots[slotIndex];
+      state.draftSlots[slotIndex] = heldPlayerId;
+      state.pendingMove = null;
+    } else {
+      // Move to empty slot
+      state.draftSlots[slotIndex] = heldPlayerId;
+      // fromIdx is already set to null from when we picked up
+      state.pendingMove = null;
+    }
+    state.activeSlot = -1;
+    renderDraftScreen();
+    return;
+  }
+
+  // Normal click behavior
+  if (isFilled) {
+    // Pick up player from filled slot
+    state.pendingMove = { fromSlot: slotIndex, playerId: state.draftSlots[slotIndex] };
+    state.draftSlots[slotIndex] = null;
+    state.activeSlot = -1;
+    renderDraftScreen();
+  } else {
+    // Empty slot — toggle active
+    state.activeSlot = (state.activeSlot === slotIndex) ? -1 : slotIndex;
+    renderDraftScreen();
+  }
+}
+
+// ============================================================
+// DRAFT: Click a player to assign to active slot
+// ============================================================
+function pickPlayer(playerId) {
+  // If there's a pending move, place the new player in the vacated slot
+  let targetSlot;
+  if (state.pendingMove !== null) {
+    targetSlot = state.pendingMove.fromSlot;
+    state.pendingMove = null;
+  } else if (state.activeSlot >= 0 && state.draftSlots[state.activeSlot] === null) {
+    targetSlot = state.activeSlot;
+  } else {
+    targetSlot = state.draftSlots.findIndex(s => s === null);
+    if (targetSlot < 0) return;
+  }
+
+  // Assign player to slot
+  state.draftSlots[targetSlot] = playerId;
+  state.activeSlot = -1;
+
+  // Advance round
+  state.currentRound++;
+
+  if (state.currentRound >= 5) {
+    // Draft complete
+    showTeamSummary();
+  } else {
+    // Next round
+    startRound();
+  }
+}
+
+// ============================================================
+// DRAFT: Render
+// ============================================================
+function renderDraftScreen() {
+  const round = state.currentRound;
+  const team = state.currentTeam;
+  const usedPlayerIds = new Set(state.draftSlots.filter(Boolean));
+  if (state.pendingMove) usedPlayerIds.add(state.pendingMove.playerId);
+
+  // Header
+  const emptyCount = state.draftSlots.filter(s => s === null).length;
+  document.getElementById('draft-round-label').textContent = `第 ${round + 1}/5 轮 — ${emptyCount}个空位`;
+  const hintEl = document.getElementById('draft-hint');
+  if (state.pendingMove !== null) {
+    const heldP = PLAYER_MAP[state.pendingMove.playerId];
+    hintEl.textContent = `↔️ 移动「${heldP.name}」— 点击目标位置放置 (再点原位置取消)`;
+    hintEl.style.color = '#ff9800';
+  } else if (state.activeSlot >= 0) {
+    const s = SLOTS[state.activeSlot];
+    hintEl.textContent = `🎯 已选中「${s.icon} ${s.label}」位置，点击下方选手填入`;
+    hintEl.style.color = 'var(--gold)';
+  } else {
+    hintEl.textContent = '👆 点击空位选目标 · 点击已选队员可移动/互换位置';
+    hintEl.style.color = 'var(--text-dim)';
+  }
+
+  // Slot board
+  document.getElementById('slot-board').innerHTML = SLOTS.map((s, i) => {
+    const pid = state.draftSlots[i];
+    const isActive = state.activeSlot === i;
+    const isMovingFrom = state.pendingMove !== null && state.pendingMove.fromSlot === i;
+    const isFilled = pid !== null;
+    const isEmptyHighlight = state.pendingMove !== null && !isFilled && !isMovingFrom;
+    let inner;
+    if (isMovingFrom) {
+      // Slot that the player was picked up FROM — show empty with "moving" indicator
+      inner = `
+        <div class="slot-num">${i+1}</div>
+        <div class="slot-role-icon" style="opacity:0.3;">📤</div>
+        <div class="slot-role-label" style="color:var(--gold);">移动中...</div>
+      `;
+    } else if (isFilled) {
+      const p = PLAYER_MAP[pid];
+      inner = `
+        <div class="slot-num">${i+1}</div>
+        <div class="slot-player-name">${p.name}</div>
+        <div class="slot-player-team">${p.team} '${String(p.year).slice(2)}</div>
+      `;
+    } else {
+      inner = `
+        <div class="slot-num">${i+1}</div>
+        <div class="slot-role-icon">${s.icon}</div>
+        <div class="slot-role-label">${s.label}</div>
+      `;
+    }
+    return `
+      <div class="slot-cell${isActive ? ' active' : ''}${isFilled ? ' filled' : ''}${isMovingFrom ? ' moving-from' : ''}${isEmptyHighlight ? ' move-target' : ''}"
+           onclick="clickSlot(${i})"
+           style="${isMovingFrom ? 'border-color:#ff9800;border-style:dashed;' : ''}${isEmptyHighlight ? 'border-color:#4caf50;border-style:dashed;animation:slotPulse 1s ease-in-out infinite;' : ''}">
+        ${inner}
+      </div>
+    `;
+  }).join('');
+
+  // Team reveal
+  const regionLabels = { CN:'🇨🇳 中国赛区', AMER:'🌎 美洲赛区', EMEA:'🌍 EMEA赛区', PAC:'🌏 太平洋赛区' };
+  document.getElementById('draft-team-reveal').innerHTML = `
+    <div class="team-reveal">
+      <div class="tr-year">${team.year} · ${regionLabels[team.region] || team.region}</div>
+      <div class="tr-name">${team.name}</div>
+      <div class="tr-achieve">${team.achievement}</div>
+    </div>
+  `;
+
+  // Skip buttons
+  document.getElementById('skip-team-count').textContent = state.skipTeamRemaining;
+  document.getElementById('skip-year-count').textContent = state.skipYearRemaining;
+  const teamBtn = document.getElementById('btn-skip-team');
+  const yearBtn = document.getElementById('btn-skip-year');
+  teamBtn.disabled = state.skipTeamRemaining <= 0;
+  yearBtn.disabled = state.skipYearRemaining <= 0;
+  teamBtn.classList.toggle('used', state.skipTeamRemaining <= 0);
+  yearBtn.classList.toggle('used', state.skipYearRemaining <= 0);
+
+  // All players from team (not filtered by role)
+  const allPlayers = team.playerIds
+    .map(pid => PLAYER_MAP[pid])
+    .filter(p => p)
+    .sort((a, b) => b.rating - a.rating);
+
+  const container = document.getElementById('draft-player-list');
+  if (allPlayers.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-dim);">该战队没有数据，请换战队</div>';
+  } else {
+    container.innerHTML = allPlayers.map(p => {
+      const isUsed = usedPlayerIds.has(p.id);
+      const stars = getStarHint(p.rating);
+      const roleLabels = p.roles.map(r => {
+        const sl = SLOTS.find(s => s.role === r);
+        return sl ? sl.label : r;
+      }).join(' / ');
+      return `
+        <div class="player-option${isUsed ? ' chosen' : ''}"
+             onclick="${isUsed ? '' : "pickPlayer('" + p.id + "')"}"
+             style="${isUsed ? '' : 'cursor:pointer;'}">
+          <div class="po-avatar">${p.name[0]}</div>
+          <div class="po-info">
+            <div class="po-name">${p.name}</div>
+            <div class="po-roles">${roleLabels}</div>
+            <div class="po-achieve">${p.achievement}</div>
+            ${state.showRatings ? `<div style="font-size:12px;color:var(--gold);margin-top:2px;font-weight:700;">评分: ${p.rating}</div>` : ''}
+          </div>
+          ${isUsed ? '<div class="po-chosen-badge">已选</div>' : ''}
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+// ============================================================
+// TEAM SUMMARY — with position swapping & synergy display
+// ============================================================
+function showTeamSummary() {
+  state.swapFrom = -1;  // first clicked slot for swap
+  renderTeamSummary();
+  showScreen('summary');
+}
+
+// Track swap state on the summary screen
+state.swapFrom = -1;
+
+function renderTeamSummary() {
+  const drafted = state.draftSlots.map(pid => pid ? PLAYER_MAP[pid] : null);
+  const ratings = state.draftSlots.map((pid, i) => getEffectiveRating(pid, i));
+  const score = geometricMean(ratings);
+
+  let gridHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const p = drafted[i];
+    const s = SLOTS[i];
+    const syn = p ? hasSynergy(state.draftSlots[i], i) : false;
+    const isSwapFrom = state.swapFrom === i;
+    const rawRating = p ? p.rating : 0;
+    const effRating = p ? getEffectiveRating(state.draftSlots[i], i) : 0;
+
+    gridHTML += `
+      <div class="team-full-slot${isSwapFrom ? ' swap-selected' : ''}"
+           onclick="swapSlot(${i})"
+           style="${isSwapFrom ? 'border-color:var(--gold);box-shadow:0 0 16px rgba(201,168,76,0.3);' : ''}">
+        <div class="tfs-role">${s.icon} ${s.label}</div>
+        <div class="tfs-icon">${s.icon}</div>
+        <div class="tfs-name">${p ? p.name : '—'}</div>
+        <div class="tfs-team">${p ? p.team + ' ' + String(p.year).slice(2) : ''}</div>
+        ${p ? `
+          <div class="tfs-synergy ${syn ? 'syn-on' : 'syn-off'}">
+            ${syn ? '✨ 位置匹配 +' + SYNERGY_BONUS : '—'}
+          </div>
+          <div class="tfs-synergy ${hasChemistry(state.draftSlots[i], state.draftSlots) ? 'syn-on' : 'syn-off'}">
+            ${hasChemistry(state.draftSlots[i], state.draftSlots) ? '🤝 同队默契 +' + CHEMISTRY_BONUS : ''}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  // Build chemistry summary
+  const teamCounts = countTeamMates(state.draftSlots);
+  const chemPairs = Object.entries(teamCounts).filter(([_,c]) => c >= 2);
+  const chemSummary = chemPairs.length > 0
+    ? chemPairs.map(([key, c]) => `${key.replace('_',' ')} ×${c}`).join(', ')
+    : '无同队组合';
+
+  document.getElementById('summary-grid').innerHTML = gridHTML;
+  document.getElementById('summary-score').innerHTML = `
+    战队综合战力: <strong style="color:var(--gold);">${score.toFixed(1)}</strong>
+    <div style="font-size:11px;color:var(--text-dim);margin-top:4px;">
+      含位置加成(+${SYNERGY_BONUS}) · 同队默契(+${CHEMISTRY_BONUS}) · 点击两个位置可互换
+    </div>
+    <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">
+      同队组合: ${chemSummary}
+    </div>
+  `;
+}
+
+function swapSlot(index) {
+  if (state.swapFrom < 0) {
+    state.swapFrom = index;
+    renderTeamSummary();
+  } else if (state.swapFrom === index) {
+    state.swapFrom = -1;  // deselect
+    renderTeamSummary();
+  } else {
+    // Swap the two slots
+    const tmp = state.draftSlots[state.swapFrom];
+    state.draftSlots[state.swapFrom] = state.draftSlots[index];
+    state.draftSlots[index] = tmp;
+    state.swapFrom = -1;
+    renderTeamSummary();
+  }
+}
+
+// ============================================================
+// STATS GENERATION — realistic Valorant Bo5 stats
+//
+// Core: all stats derive from a shared round count + rating distribution.
+// Kills are zero-sum across teammates. ACS is calculated from K/D/A.
+// ZmjjKK Bo5 record: 111 kills across 5 maps (3:2, ~100 rounds).
+// Typical 3-map Bo5: ~60 rounds, team total ~230 kills.
+// ============================================================
+function generateTournamentStats(formEffect, mapsPlayed, isWin) {
+  const totalRounds = mapsPlayed * 19; // ~19 rounds per map
+  const winRate = isWin ? 0.55 : 0.45;
+  const teamRoundsWon = Math.round(totalRounds * winRate);
+  const teamRoundsLost = totalRounds - teamRoundsWon;
+
+  // Kill economy: ~3.8 kills/round when winning, ~2.0 when losing
+  const teamTotalKills = Math.round(teamRoundsWon * 3.8 + teamRoundsLost * 2.0);
+
+  // Build entries with effective ratings
+  const entries = state.draftSlots.map((pid, i) => {
+    let eff = getEffectiveRating(pid, i);
+    if (formEffect && formEffect.playerId === pid) eff += formEffect.bonus;
+    return { pid, eff, idx: i };
+  });
+  const totalEff = entries.reduce((s, e) => s + e.eff, 0);
+
+  // Step 1: distribute kills by rating share
+  const stats = entries.map(e => {
+    const killShare = e.eff / totalEff;
+    const baseKills = teamTotalKills * killShare;
+    const kills = Math.round(baseKills + randomNormal(0, Math.max(3, baseKills * 0.1)));
+
+    // Expected K/D from rating: 95-rated ≈ 1.25, 80-rated ≈ 1.05
+    const expectedKD = 0.7 + (e.eff / 150);
+    const baseDeaths = kills / expectedKD;
+    const deaths = Math.round(baseDeaths + randomNormal(0, Math.max(2, baseDeaths * 0.08)));
+
+    const kd = deaths > 0 ? kills / Math.max(1, deaths) : kills;
+    const assists = Math.round(kills * 0.35 + randomNormal(0, 3));
+
+    // ACS from KDA: kills*1.5 + assists*0.4 - deaths*0.6, scaled by maps
+    const acs = Math.round(120 + (kills * 1.5 + assists * 0.4 - deaths * 0.6) / mapsPlayed * 7);
+
+    return {
+      playerId: e.pid,
+      acs: Math.max(140, Math.min(290, acs)),
+      kd: Math.max(0.75, Math.min(1.45, kd)),
+      kills: Math.max(10, Math.min(115, kills)),
+      deaths: Math.max(5, Math.min(80, deaths)),
+      assists: Math.max(2, Math.min(35, assists)),
+      isMVP: false,
+    };
+  });
+
+  // Step 2: normalize deaths — team total deaths should ≈ teamTotalKills * 0.95 (wins) or * 1.05 (losses)
+  const totalDeaths = stats.reduce((s, st) => s + st.deaths, 0);
+  const targetDeaths = Math.round(teamTotalKills * (isWin ? 0.92 : 1.08));
+  if (totalDeaths > 0) {
+    const deathScale = targetDeaths / totalDeaths;
+    stats.forEach(st => {
+      st.deaths = Math.max(5, Math.min(80, Math.round(st.deaths * deathScale)));
+      st.kd = st.deaths > 0 ? +(st.kills / st.deaths).toFixed(2) : st.kills;
+    });
+  }
+
+  // Pick MVP: highest ACS. Cold player CANNOT be MVP.
+  const eligible = (formEffect && formEffect.type === 'cold')
+    ? stats.filter(s => s.playerId !== formEffect.playerId)
+    : stats;
+  if (eligible.length > 0) {
+    const mvp = eligible.reduce((a, b) => a.acs > b.acs ? a : b);
+    mvp.isMVP = true;
+  }
+  return stats;
+}
+
+// ============================================================
+// FORM EFFECTS — occasional, ~35% chance per tournament
+// ============================================================
+function generateFormEffect() {
+  // Only ~35% chance of any form effect this tournament
+  if (Math.random() > 0.35) return null;
+
+  const idx = Math.floor(Math.random() * 5);
+  const pid = state.draftSlots[idx];
+  const isHot = Math.random() < 0.55; // slightly more hot than cold
+  return {
+    playerId: pid,
+    type: isHot ? 'hot' : 'cold',
+    bonus: isHot ? 5 : -3,
+    label: isHot ? '🔥 状态火热 +5' : '❄️ 状态低迷 -3',
+  };
+}
+
+// ============================================================
+// Bo5 SCORE — convert rank/score difference to map score
+// ============================================================
+function getBo5Score(isWin, scoreDiff) {
+  // scoreDiff = yourScore - opponentScore (positive if you're better)
+  const absDiff = Math.abs(scoreDiff);
+  if (isWin) {
+    if (absDiff > 12) return '3:0';      // dominant win
+    if (absDiff > 6) return '3:1';       // comfortable win
+    return '3:2';                          // close win
+  } else {
+    if (absDiff > 12) return '0:3';      // dominated
+    if (absDiff > 6) return '1:3';       // clear loss
+    return '2:3';                          // close loss
+  }
+}
+
+function getMapsPlayed(bo5Score) {
+  if (!bo5Score || bo5Score === '—') return 3; // default 3 maps for non-Bo5 results
+  const parts = bo5Score.split(':').map(Number);
+  return (parts[0] + parts[1]) || 3; // total maps: 3, 4, or 5
+}
+
+// ============================================================
+// MID-SEASON TRADE
+// ============================================================
+function offerTrade() {
+  // Remove trade button from simulation view
+  const tradeBtn = document.getElementById('trade-btn-container');
+  if (tradeBtn) tradeBtn.remove();
+
+  const usedPlayerIds = new Set(state.draftSlots.filter(Boolean));
+  // Pick 3 random players from the database not already on the team
+  const available = PLAYERS.filter(p => !usedPlayerIds.has(p.id));
+  const shuffled = [...available].sort(() => Math.random() - 0.5);
+  const offers = shuffled.slice(0, 3);
+
+  // Pre-generate stable mock stats (won't change on re-render)
+  const offerData = offers.map(p => ({
+    player: p,
+    mockACS: Math.round(170 + p.rating * 0.8 + randomNormal(0, 12)),
+    mockKD: (0.8 + p.rating / 200 + randomNormal(0, 0.1)).toFixed(2),
+    formDesc: ['近期状态稳定','近期表现亮眼','赛季发挥稳健','偶有高光表现','近期状态上升'][Math.floor(Math.random() * 5)],
+  }));
+
+  state.tradeOffer = {
+    players: offerData,
+    selectedToDrop: null,
+    selectedToAdd: null,
+  };
+
+  renderTradeScreen();
+  showScreen('trade');
+}
+
+function renderTradeScreen() {
+  // Current team mini cards
+  const drafted = state.draftSlots.map(pid => PLAYER_MAP[pid]);
+  const latestStats = state.playerStats[state.playerStats.length - 1]; // Stage 2 stats
+
+  document.getElementById('trade-current-grid').innerHTML = drafted.map((p, i) => {
+    const stat = latestStats ? latestStats[i] : null;
+    const isSelected = state.tradeOffer && state.tradeOffer.selectedToDrop === p.id;
+    return `
+      <div class="trade-player-mini${isSelected ? ' selected' : ''}"
+           onclick="selectTradeDrop('${p.id}')">
+        <div class="tpm-name">${p.name}</div>
+        <div class="tpm-stat">${stat ? 'ACS ' + stat.acs + ' · K/D ' + stat.kd.toFixed(1) : ''}</div>
+        <div class="tpm-stat">${p.team} '${String(p.year).slice(2)}</div>
+        <div class="tpm-stat" style="font-size:9px;color:var(--text-dim);">${p.achievement}</div>
+      </div>
+    `;
+  }).join('');
+
+  // Trade options — pre-generated stable stats, with selection highlight
+  document.getElementById('trade-options').innerHTML = state.tradeOffer.players.map(od => {
+    const p = od.player;
+    const isAddSelected = state.tradeOffer.selectedToAdd === p.id;
+    return `
+      <div class="trade-option" onclick="selectTradeAdd('${p.id}')"
+           style="${isAddSelected ? 'border-color:var(--red);background:rgba(255,70,85,0.08);' : ''}">
+        <div class="player-avatar" style="width:36px;height:36px;font-size:14px;">${p.name[0]}</div>
+        <div style="flex:1;">
+          <div class="to-name">${p.name} <span style="font-size:10px;color:var(--text-dim);">${p.team} ${p.year}</span></div>
+          <div class="to-detail">${p.achievement}</div>
+          <div class="to-detail" style="color:var(--text-dim);">${od.formDesc} · 预估 ACS ${od.mockACS} / KD ${od.mockKD}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('btn-confirm-trade').disabled = !(state.tradeOffer.selectedToDrop && state.tradeOffer.selectedToAdd);
+}
+
+function selectTradeDrop(playerId) {
+  state.tradeOffer.selectedToDrop = (state.tradeOffer.selectedToDrop === playerId) ? null : playerId;
+  state.tradeOffer.selectedToAdd = null;
+  renderTradeScreen();
+}
+
+function selectTradeAdd(playerId) {
+  if (!state.tradeOffer.selectedToDrop) return;
+  state.tradeOffer.selectedToAdd = (state.tradeOffer.selectedToAdd === playerId) ? null : playerId;
+  renderTradeScreen();
+}
+
+function confirmTrade() {
+  if (!state.tradeOffer || !state.tradeOffer.selectedToDrop || !state.tradeOffer.selectedToAdd) return;
+
+  const dropIdx = state.draftSlots.findIndex(pid => pid === state.tradeOffer.selectedToDrop);
+  if (dropIdx >= 0) {
+    state.draftSlots[dropIdx] = state.tradeOffer.selectedToAdd;
+  }
+  state.tradeDone = true;
+  state.tradeOffer = null;
+
+  // Continue with remaining tournaments
+  resumeSimulation();
+}
+
+function skipTrade() {
+  state.tradeOffer = null;
+  resumeSimulation();
+}
+
+// ============================================================
+// OPPONENT TEAM POOLS (for tournament flavor)
+// ============================================================
+const OPPONENT_POOLS = {
+  regional: [
+    { name:"Cloud9", region:"AMER" }, { name:"100 Thieves", region:"AMER" }, { name:"MIBR", region:"AMER" },
+    { name:"KRÜ Esports", region:"AMER" }, { name:"FURIA", region:"AMER" },
+    { name:"Team Liquid", region:"EMEA" }, { name:"KOI", region:"EMEA" }, { name:"BBL Esports", region:"EMEA" },
+    { name:"Giants Gaming", region:"EMEA" }, { name:"Apeks", region:"EMEA" }, { name:"NAVI", region:"EMEA" },
+    { name:"Talon Esports", region:"PAC" }, { name:"ZETA DIVISION", region:"PAC" }, { name:"DFM", region:"PAC" },
+    { name:"Global Esports", region:"PAC" }, { name:"RRQ", region:"PAC" }, { name:"Rex Regum Qeon", region:"PAC" },
+    { name:"TYLOO", region:"CN" }, { name:"Titan Esports Club", region:"CN" },
+    { name:"NOVA Esports", region:"CN" }, { name:"All Gamers", region:"CN" }, { name:"JD Gaming", region:"CN" },
+    { name:"Dragon Ranger Gaming", region:"CN" }, { name:"Xi Lai Gaming", region:"CN" },
+  ],
+  international: [
+    { name:"Sentinels", region:"AMER" }, { name:"LOUD", region:"AMER" }, { name:"Evil Geniuses", region:"AMER" },
+    { name:"OpTic Gaming", region:"AMER" }, { name:"G2 Esports", region:"AMER" }, { name:"Leviatán", region:"AMER" },
+    { name:"NRG Esports", region:"AMER" },
+    { name:"Fnatic", region:"EMEA" }, { name:"Team Heretics", region:"EMEA" }, { name:"Acend", region:"EMEA" },
+    { name:"Gambit Esports", region:"EMEA" }, { name:"Team Vitality", region:"EMEA" }, { name:"FunPlus Phoenix", region:"EMEA" },
+    { name:"Paper Rex", region:"PAC" }, { name:"DRX", region:"PAC" }, { name:"Gen.G", region:"PAC" },
+    { name:"T1", region:"PAC" },
+    { name:"EDward Gaming", region:"CN" }, { name:"Bilibili Gaming", region:"CN" },
+    { name:"Trace Esports", region:"CN" }, { name:"Wolves Esports", region:"CN" },
+  ]
+};
+
+function pickRandomOpponents(count, pool) {
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, Math.min(count, shuffled.length));
+}
+
+// ============================================================
+// SIMULATION
+// ============================================================
+function startSimulation() {
+  showScreen('simulation');
+  document.getElementById('sim-results').innerHTML = '';
+  document.getElementById('sim-progress').textContent = '准备中...';
+  state.simulationResults = [];
+  state.playerStats = [];
+  state.formEffects = [];
+  state.tradeDone = false;
+  state.simIndex = 0;
+  state.simTeamScore = geometricMean(state.draftSlots.map((pid, i) => getEffectiveRating(pid, i)));
+  runSimNext();
+}
+
+function runSimNext() {
+  const index = state.simIndex;
+  if (index >= TOURNAMENTS.length) {
+    setTimeout(() => showResult(state.simTeamScore), 800);
+    return;
+  }
+
+  const t = TOURNAMENTS[index];
+  document.getElementById('sim-progress').textContent = `赛事 ${index + 1}/${TOURNAMENTS.length}`;
+
+  const resultsDiv = document.getElementById('sim-results');
+  const loadDiv = document.createElement('div');
+  loadDiv.className = 'sim-loading';
+  loadDiv.innerHTML = `${t.icon} ${t.name} ...`;
+  resultsDiv.appendChild(loadDiv);
+
+  setTimeout(() => {
+    // Generate form effect (~35% chance)
+    const formEffect = generateFormEffect();
+    state.formEffects.push(formEffect);
+
+    // Calculate team score with form effect applied
+    const ratings = state.draftSlots.map((pid, i) => {
+      let eff = getEffectiveRating(pid, i);
+      if (formEffect && formEffect.playerId === pid) eff += formEffect.bonus;
+      return eff;
+    });
+    const effectiveScore = geometricMean(ratings);
+
+    // Pick opponent pool
+    const isIntl = t.id.includes('masters') || t.id === 'champions';
+    const pool = isIntl ? OPPONENT_POOLS.international : OPPONENT_POOLS.regional;
+    const oppTeams = pickRandomOpponents(t.totalTeams - 1, pool);
+
+    const result = simulateTournament(effectiveScore, t, oppTeams);
+    state.simulationResults.push({ ...t, ...result, formEffect });
+
+    // Generate player stats with correct maps played + win/loss context
+    const mapsPlayed = getMapsPlayed(result.bo5Score);
+    const isWin = result.result === 'champion';
+    const stats = generateTournamentStats(formEffect, mapsPlayed, isWin);
+    state.playerStats.push(stats);
+
+    loadDiv.outerHTML = renderTournamentResult(t, result, oppTeams, stats, formEffect);
+    state.simIndex++;
+
+    if (state.simIndex === 4 && !state.tradeDone) {
+      // Show trade button — player reads stats first, then clicks to enter trade
+      const tradeBtn = document.createElement('div');
+      tradeBtn.id = 'trade-btn-container';
+      tradeBtn.style.cssText = 'text-align:center;margin-top:16px;animation:slideUp 0.5s ease;';
+      tradeBtn.innerHTML = `
+        <button class="btn btn-primary" onclick="offerTrade()" style="width:auto;padding:14px 32px;font-size:15px;">
+          🔄 进入交易窗口
+        </button>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:6px;">
+          查看上方赛事数据后，点击进入交易窗口调整阵容
+        </div>
+      `;
+      document.getElementById('sim-results').appendChild(tradeBtn);
+      document.getElementById('sim-progress').textContent = 'Stage 2 完成 — 交易窗口已开放';
+    } else if (state.simIndex > 4 || state.tradeDone) {
+      setTimeout(() => runSimNext(), 600);
+    } else {
+      setTimeout(() => runSimNext(), 600);
+    }
+  }, 800 + Math.random() * 600);
+}
+
+// Called after trade is resolved (skip or confirm)
+function resumeSimulation() {
+  showScreen('simulation');
+  // Remove any lingering trade button
+  const tradeBtn = document.getElementById('trade-btn-container');
+  if (tradeBtn) tradeBtn.remove();
+  document.getElementById('sim-progress').textContent = 'Stage 2 完成 — 继续赛季...';
+  // Recalculate team score after potential trade
+  state.simTeamScore = geometricMean(state.draftSlots.map((pid, i) => getEffectiveRating(pid, i)));
+  runSimNext();
+}
+
+function simulateTournament(teamScore, config, oppTeams) {
+  const yourPerformance = teamScore + randomNormal(0, config.teamVariance);
+  const opponents = [];
+  for (let i = 0; i < config.totalTeams - 1; i++) {
+    opponents.push({
+      name: oppTeams[i] ? oppTeams[i].name : 'Unknown Team',
+      region: oppTeams[i] ? oppTeams[i].region : '',
+      score: config.opponentAvg + randomNormal(0, config.opponentVariance)
+    });
+  }
+  const allScores = [{score: yourPerformance, name:'你的战队', isPlayer:true}, ...opponents.map(o => ({score:o.score, name:o.name, region:o.region, isPlayer:false}))];
+  allScores.sort((a, b) => b.score - a.score);
+  const rank = allScores.findIndex(s => s.isPlayer) + 1;
+  const finalOpponent = rank === 1 ? allScores[1] : allScores[0];
+
+  let result, label, bo5Score;
+  if (rank === 1) {
+    result = 'champion'; label = '🏆 冠军';
+    bo5Score = getBo5Score(true, yourPerformance - finalOpponent.score);
+  } else if (rank <= 2) {
+    result = 'runnerup'; label = '🥈 亚军';
+    bo5Score = getBo5Score(false, yourPerformance - finalOpponent.score);
+  } else if (rank <= 4) {
+    result = 'top4'; label = '🥉 四强';
+    bo5Score = getBo5Score(false, yourPerformance - allScores[0].score);
+  } else if (rank <= 8) {
+    result = 'playoffs'; label = '季后赛';
+    bo5Score = '—';
+  } else {
+    result = 'groups'; label = '小组出局';
+    bo5Score = '—';
+  }
+  return { result, label, rank, finalOpponent, allScores, bo5Score };
+}
+
+function renderStatsMini(stats, formEffect) {
+  return `
+    <div class="stats-mini">
+      <table>
+        <tr><th>选手</th><th>ACS</th><th>K/D</th><th>K</th><th>D</th><th>A</th><th></th></tr>
+        ${stats.map(s => {
+          const p = PLAYER_MAP[s.playerId];
+          const isForm = formEffect && formEffect.playerId === s.playerId;
+          return `
+            <tr>
+              <td style="text-align:left;">${p.name}${isForm ? ' <span class="' + formEffect.type + '">' + formEffect.label.split(' ')[0] + '</span>' : ''}</td>
+              <td>${s.acs}</td>
+              <td>${s.kd.toFixed(2)}</td>
+              <td>${s.kills}</td>
+              <td>${s.deaths}</td>
+              <td>${s.assists}</td>
+              <td>${s.isMVP ? '<span class="mvp">⭐MVP</span>' : ''}</td>
+            </tr>
+          `;
+        }).join('')}
+      </table>
+    </div>
+  `;
+}
+
+function renderTournamentResult(tournament, result, oppTeams, stats, formEffect) {
+  const isWin = result.result === 'champion';
+  const topOpponents = result.allScores.filter(s => !s.isPlayer).slice(0, 3);
+  const finalOpp = result.finalOpponent;
+  const formP = formEffect ? PLAYER_MAP[formEffect.playerId] : null;
+  const bo5 = result.bo5Score || '—';
+
+  return `
+    <div class="sim-tournament ${isWin ? 'win' : 'lose'} revealing">
+      <div class="sim-icon">${tournament.icon}</div>
+      <div class="sim-name">${tournament.name}</div>
+      <div class="sim-result ${result.result}">${result.label} <span style="font-size:16px;">(${bo5})</span></div>
+      ${formP ? `<div style="font-size:10px;color:${formEffect.type==='hot'?'#ff9800':'#4fc3f7'};margin-top:2px;">${formEffect.label}: ${formP.name}</div>` : ''}
+      <div style="font-size:11px;color:var(--text-dim);margin-top:6px;">
+        ${isWin
+          ? `决赛 ${bo5} 击败 <strong style="color:var(--text);">${finalOpp.name}</strong>`
+          : `决赛 ${bo5} 负于 <strong style="color:var(--text);">${finalOpp.name}</strong>`
+        }
+      </div>
+      <div style="font-size:10px;color:var(--text-dim);margin-top:4px;">
+        主要对手: ${topOpponents.map(o => `${o.name}(${o.score.toFixed(0)})`).join(' · ')}
+      </div>
+      ${stats ? renderStatsMini(stats, formEffect) : ''}
+    </div>
+  `;
+}
+
+// ============================================================
+// RESULT
+// ============================================================
+function showResult(teamScore) {
+  showScreen('result');
+  const wins = state.simulationResults.filter(r => r.result === 'champion').length;
+  let grade, gradeClass, title;
+  if (wins === 6) { grade = 'S'; gradeClass = 'S'; title = '🏆 黄金之路! 历史第一战队!'; }
+  else if (wins === 5) { grade = 'A+'; gradeClass = 'A-plus'; title = '传奇赛季 — 仅差一步'; }
+  else if (wins === 4) { grade = 'A'; gradeClass = 'A'; title = '王朝战队 — 统治力十足'; }
+  else if (wins === 3) { grade = 'B'; gradeClass = 'B'; title = '强力竞争者 — 具备冲冠实力'; }
+  else if (wins === 2) { grade = 'C'; gradeClass = 'C'; title = '季后赛常客 — 还需补强'; }
+  else if (wins === 1) { grade = 'D'; gradeClass = 'D'; title = '偶尔闪光 — 任重道远'; }
+  else { grade = 'F'; gradeClass = 'F'; title = '重建期 — 来年再战'; }
+
+  state.shareData = { grade, wins, teamScore };
+
+  const drafted = state.draftSlots.map(pid => PLAYER_MAP[pid]);
+  const shortNames = drafted.map(p => p.name).join(' · ');
+
+  const timelineHTML = state.simulationResults.map((r, i) => {
+    const t = TOURNAMENTS[i];
+    let resIcon;
+    if (r.result === 'champion') resIcon = '✅';
+    else if (r.result === 'runnerup') resIcon = '🥈';
+    else if (r.result === 'top4') resIcon = '🥉';
+    else resIcon = '❌';
+    return `
+      <div class="tl-item">
+        <div class="tl-icon">${t.icon}</div>
+        <div class="tl-label">${['启幕','S1','M1','S2','M2','冠赛'][i]}</div>
+        <div class="tl-result">${resIcon}</div>
+      </div>
+    `;
+  }).join('');
+
+  const goldenRoadBadge = wins === 6
+    ? '<div class="golden-road-badge">👑 黄金之路达成! GOLDEN ROAD 👑</div>'
+    : '';
+
+  document.getElementById('result-card').innerHTML = `
+    ${goldenRoadBadge}
+    <div class="result-grade ${gradeClass}">${grade}</div>
+    <div class="result-title">${title}</div>
+    <div class="result-stats">
+      <div class="result-stat">
+        <div class="stat-val">${teamScore.toFixed(1)}</div>
+        <div class="stat-label">综合战力</div>
+      </div>
+      <div class="result-stat">
+        <div class="stat-val">${wins}/6</div>
+        <div class="stat-label">夺冠次数</div>
+      </div>
+      <div class="result-stat" style="font-size:12px;color:var(--text-dim);max-width:200px;">
+        <div style="margin-top:4px;">${shortNames}</div>
+        <div class="stat-label">战队阵容</div>
+      </div>
+    </div>
+    <div class="result-timeline">${timelineHTML}</div>
+    <div class="result-actions">
+      <button class="btn btn-primary" onclick="startGame()">🔄 再来一局</button>
+      <button class="btn btn-secondary" onclick="shareResult()">📋 复制分享</button>
+    </div>
+  `;
+}
+
+// ============================================================
+// SHARE
+// ============================================================
+function shareResult() {
+  if (!state.shareData) return;
+  const { grade, wins, teamScore } = state.shareData;
+  const gradeLabels = {
+    'S':'黄金之路!','A+':'传奇赛季','A':'王朝战队','B':'强力竞争者','C':'季后赛常客','D':'偶尔闪光','F':'重建期'
+  };
+
+  const teamLine = state.draftSlots.map((pid, i) => {
+    const p = PLAYER_MAP[pid];
+    return `${SLOTS[i].icon} ${p.name}(${p.team}'${String(p.year).slice(2)})`;
+  }).join('\n');
+
+  const tournamentResults = state.simulationResults.map((r, i) => {
+    return `${TOURNAMENTS[i].icon} ${TOURNAMENTS[i].name}: ${r.label}`;
+  }).join('\n');
+
+  const text = `⚔️ 瓦洛兰特·黄金之路挑战 ⚔️
+
+🎯 我的战队:
+${teamLine}
+
+📊 综合战力: ${teamScore.toFixed(1)}
+🏆 夺冠次数: ${wins}/6
+⭐ 最终评级: ${grade} — ${gradeLabels[grade] || grade}
+
+${tournamentResults}
+
+来挑战你的黄金之路! 🏆`;
+
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => alert('✅ 已复制分享内容到剪贴板!')).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;left:-9999px;';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); alert('✅ 已复制分享内容到剪贴板!'); }
+  catch(e) { alert(text); }
+  document.body.removeChild(ta);
+}
+
+// ============================================================
+showScreen('title');
+</script>
+</body>
+</html>
